@@ -8,6 +8,7 @@ interface TempTrayProps {
   onMeatDrop: (meat: Meat) => void
   onMeatFlip: (meat: Meat) => void
   onMeatDelete: (meat: Meat) => void
+  onMeatStateChange: (meat: Meat) => void
 }
 
 export default function TempTray({
@@ -16,7 +17,8 @@ export default function TempTray({
   onMeatDragEnd,
   onMeatDrop,
   onMeatFlip,
-  onMeatDelete
+  onMeatDelete,
+  onMeatStateChange
 }: TempTrayProps) {
   const trayMeats = meats.filter(meat => meat.location === 'tempTray')
 
@@ -50,6 +52,7 @@ export default function TempTray({
             onDragEnd={onMeatDragEnd}
             onFlip={onMeatFlip}
             onDelete={onMeatDelete}
+            onStateChange={onMeatStateChange}
           />
         ))
       ) : (

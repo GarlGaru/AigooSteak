@@ -10,6 +10,7 @@ interface CuttingScreenProps {
   onMeatDragEnd: () => void
   onMeatFlip: (meat: Meat) => void
   onMeatDelete: (meat: Meat) => void
+  onMeatStateChange: (meat: Meat) => void
 }
 
 export default function CuttingScreen({
@@ -20,7 +21,8 @@ export default function CuttingScreen({
   onMeatDragStart,
   onMeatDragEnd,
   onMeatFlip,
-  onMeatDelete
+  onMeatDelete,
+  onMeatStateChange
 }: CuttingScreenProps) {
   const cuttingMeats = meats.filter(meat => meat.location === 'cuttingBoard')
   return (
@@ -35,6 +37,7 @@ export default function CuttingScreen({
               onDragEnd={onMeatDragEnd}
               onFlip={onMeatFlip}
               onDelete={onMeatDelete}
+              onStateChange={onMeatStateChange}
             />
           ))}
         </div>

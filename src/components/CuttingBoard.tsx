@@ -8,6 +8,7 @@ interface CuttingBoardProps {
   onMeatDrop: (meat: Meat) => void
   onMeatFlip: (meat: Meat) => void
   onMeatDelete: (meat: Meat) => void
+  onMeatStateChange: (meat: Meat) => void
   onCuttingBoardClick: () => void
 }
 
@@ -18,6 +19,7 @@ export default function CuttingBoard({
   onMeatDrop,
   onMeatFlip,
   onMeatDelete,
+  onMeatStateChange,
   onCuttingBoardClick
 }: CuttingBoardProps) {
   const cuttingMeats = meats.filter(meat => meat.location === 'cuttingBoard')
@@ -53,6 +55,7 @@ export default function CuttingBoard({
             onDragEnd={onMeatDragEnd}
             onFlip={onMeatFlip}
             onDelete={onMeatDelete}
+            onStateChange={onMeatStateChange}
           />
         ))
       ) : (

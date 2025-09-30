@@ -9,6 +9,7 @@ interface GrillProps {
   onMeatDrop: (meat: Meat, slotIndex: number) => void
   onMeatFlip: (meat: Meat) => void
   onMeatDelete: (meat: Meat) => void
+  onMeatStateChange: (meat: Meat) => void
 }
 
 export default function Grill({
@@ -17,7 +18,8 @@ export default function Grill({
   onMeatDragEnd,
   onMeatDrop,
   onMeatFlip,
-  onMeatDelete
+  onMeatDelete,
+  onMeatStateChange
 }: GrillProps) {
   const [draggedMeat, setDraggedMeat] = useState<Meat | null>(null)
 
@@ -65,6 +67,7 @@ export default function Grill({
                 onDragEnd={handleMeatDragEnd}
                 onFlip={onMeatFlip}
                 onDelete={onMeatDelete}
+                onStateChange={onMeatStateChange}
                 isDragging={draggedMeat?.id === meat.id}
               />
             ))

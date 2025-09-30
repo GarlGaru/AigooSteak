@@ -191,6 +191,14 @@ function App() {
     }));
   }, []);
 
+  // 고기 삭제 (길게 누르기)
+  const handleMeatDelete = useCallback((meat: Meat) => {
+    setGameState((prev) => ({
+      ...prev,
+      meats: prev.meats.filter((m) => m.id !== meat.id),
+    }));
+  }, []);
+
   // 임시 트레이로 고기 이동
   const handleTempTrayDrop = useCallback((meat: Meat) => {
     setGameState((prev) => ({
@@ -422,101 +430,12 @@ function App() {
     startGame();
   }, [startGame]);
 
-  // 고기 조리 로직
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setGameState((prev) => ({
-        ...prev,
-        meats: prev.meats.map((meat) => {
-          // 불판에 있는 고기만 조리
-          if (meat.location === "grill") {
-            const newCookingTime = meat.cookingTime + 1;
-
-            // 현재 불판에 닿는 면 확인 (flipCount가 짝수면 A면이 아래, 홀수면 B면이 아래)
-            const isBottomSideA = meat.flipCount % 2 === 0;
-            // 불판에 닿는 면에만 1초 추가, 다른 면은 기존 시간 유지
-            const newSideACookingTime = isBottomSideA
-              ? (meat.sideACookingTime || 0) + 1
-              : meat.sideACookingTime || 0;
-            const newSideBCookingTime = !isBottomSideA
-              ? (meat.sideBCookingTime || 0) + 1
-              : meat.sideBCookingTime || 0;
-
-            // 각 면의 상태 결정
-            let sideAState = meat.sideAState || meatStates.RAW;
-            let sideBState = meat.sideBState || meatStates.RAW;
-
-            // 연속 조리 시간 업데이트 (한번에 15초 이상이면 탐)
-            const newContinuousCookingTime =
-              (meat.continuousCookingTime || 0) + 1;
-
-            // 현재 불판에 닿는 면만 상태 업데이트
-            if (isBottomSideA) {
-              // A면이 아래에 있을 때만 A면 상태 업데이트
-              if (newSideACookingTime >= 25) {
-                sideAState = meatStates.BURNT;
-              } else if (newSideACookingTime >= 20) {
-                sideAState = meatStates.PERFECT;
-              } else if (newSideACookingTime >= 10) {
-                sideAState = meatStates.SEARED;
-              } else if (newSideACookingTime > 0) {
-                sideAState = meatStates.RAW;
-              }
-            } else {
-              // B면이 아래에 있을 때만 B면 상태 업데이트
-              if (newSideBCookingTime >= 25) {
-                sideBState = meatStates.BURNT;
-              } else if (newSideBCookingTime >= 20) {
-                sideBState = meatStates.PERFECT;
-              } else if (newSideBCookingTime >= 10) {
-                sideBState = meatStates.SEARED;
-              } else if (newSideBCookingTime > 0) {
-                sideBState = meatStates.RAW;
-              }
-            }
-
-            // 한번에 15초 이상 조리하면 그 면이 탐
-            if (newContinuousCookingTime >= 15) {
-              if (isBottomSideA) {
-                sideAState = meatStates.BURNT;
-              } else {
-                sideBState = meatStates.BURNT;
-              }
-            }
-
-            return {
-              ...meat,
-              cookingTime: newCookingTime,
-              sideACookingTime: newSideACookingTime,
-              sideBCookingTime: newSideBCookingTime,
-              sideAState: sideAState,
-              sideBState: sideBState,
-              continuousCookingTime: newContinuousCookingTime,
-            };
-          }
-
-          // 임시 트레이에 있는 고기는 시간에 따라 식음 (온도만 변경, 익힘 상태는 유지)
-          if (meat.location === "tempTray") {
-            const coolingTime = (meat.coolingTime || 0) + 1;
-            if (coolingTime >= 20) {
-              return {
-                ...meat,
-                temperature: temperatureStates.COLD,
-                coolingTime: coolingTime,
-              };
-            }
-            return {
-              ...meat,
-              coolingTime: coolingTime,
-            };
-          }
-
-          return meat;
-        }),
-      }));
-    }, 1000);
-
-    return () => clearInterval(interval);
+  // 고기 상태 변화 처리
+  const handleMeatStateChange = useCallback((updatedMeat: Meat) => {
+    setGameState((prev) => ({
+      ...prev,
+      meats: prev.meats.map((m) => (m.id === updatedMeat.id ? updatedMeat : m)),
+    }));
   }, []);
 
   return (
@@ -551,6 +470,8 @@ function App() {
             onMeatDragEnd={handleMeatDragEnd}
             onMeatDrop={handleMeatDrop}
             onMeatFlip={handleMeatFlip}
+            onMeatDelete={handleMeatDelete}
+            onMeatStateChange={handleMeatStateChange}
           />
 
           {/* 냉장고 */}
@@ -559,7 +480,6 @@ function App() {
             onMeatDragStart={handleMeatDragStart}
             onMeatDragEnd={handleMeatDragEnd}
             onMeatDrop={handleFridgeDrop}
-            onMeatFlip={handleMeatFlip}
             onCreateMeat={createNewMeat}
           />
 
@@ -575,6 +495,8 @@ function App() {
               onMeatDragEnd={handleMeatDragEnd}
               onMeatDrop={handleTempTrayDrop}
               onMeatFlip={handleMeatFlip}
+              onMeatDelete={handleMeatDelete}
+              onMeatStateChange={handleMeatStateChange}
             />
 
             {/* 도마 */}
@@ -584,6 +506,8 @@ function App() {
               onMeatDragEnd={handleMeatDragEnd}
               onMeatDrop={handleCuttingBoardDrop}
               onMeatFlip={handleMeatFlip}
+              onMeatDelete={handleMeatDelete}
+              onMeatStateChange={handleMeatStateChange}
               onCuttingBoardClick={openCuttingScreen}
             />
           </div>
@@ -600,6 +524,8 @@ function App() {
           onMeatDragStart={handleMeatDragStart}
           onMeatDragEnd={handleMeatDragEnd}
           onMeatFlip={handleMeatFlip}
+          onMeatDelete={handleMeatDelete}
+          onMeatStateChange={handleMeatStateChange}
         />
       )}
 

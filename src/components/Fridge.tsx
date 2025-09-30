@@ -5,8 +5,6 @@ interface FridgeProps {
   onMeatDragStart: (meat: Meat) => void;
   onMeatDragEnd: () => void;
   onMeatDrop: (meat: Meat) => void;
-  onMeatFlip: (meat: Meat) => void;
-  onMeatDelete: (meat: Meat) => void;
   onCreateMeat: () => Meat;
 }
 
@@ -15,8 +13,6 @@ export default function Fridge({
   onMeatDragStart,
   onMeatDragEnd,
   onMeatDrop,
-  onMeatFlip,
-  onMeatDelete,
   onCreateMeat,
 }: FridgeProps) {
   const handleDragOver = (e: React.DragEvent) => {
