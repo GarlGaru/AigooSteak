@@ -1,0 +1,505 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.gameContainer {
+  width: 900px;
+  height: 600px;
+  background: #2c3e50;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 메인 플레이 화면 */
+.mainScreen {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  padding: 10px;
+}
+
+/* 불판 영역 */
+.grill {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+  border: 3px solid #95a5a6;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 10px;
+  padding: 20px;
+  position: relative;
+}
+
+.grillSlot {
+  background: radial-gradient(circle, #e74c3c 0%, #c0392b 100%);
+  border: 2px solid #a93226;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s;
+  box-shadow: inset 0 0 20px rgba(231, 76, 60, 0.5);
+}
+
+.grillSlot:hover {
+  transform: scale(1.05);
+  box-shadow: inset 0 0 30px rgba(231, 76, 60, 0.8);
+}
+
+/* 냉장고 영역 */
+.fridge {
+  grid-column: 2;
+  grid-row: 1;
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  border: 3px solid #1f618d;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.fridge:hover {
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.fridge::before {
+  content: '❄️';
+  font-size: 48px;
+  position: absolute;
+  top: 20px;
+}
+
+.fridge span {
+  font-size: 20px;
+  color: white;
+  font-weight: bold;
+  margin-top: 60px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+/* 하단 영역 컨테이너 */
+.bottomArea {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  gap: 10px;
+}
+
+/* 타이머 영역 */
+.timerArea {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timer {
+  flex: 1;
+  background: #34495e;
+  border: 2px solid #95a5a6;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.timer:hover {
+  transform: scale(1.1);
+  z-index: 10;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.timer span {
+  color: #ecf0f1;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.timerDisplay {
+  color: #f39c12;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Courier New', monospace;
+}
+
+/* 임시 트레이 */
+.tempTray {
+  flex: 1;
+  background: #95a5a6;
+  border: 2px solid #7f8c8d;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s;
+  gap: 5px;
+  padding: 5px;
+  overflow-y: auto;
+}
+
+.tempTray:hover {
+  background: #a8b6b7;
+}
+
+/* 도마 */
+.cuttingBoard {
+  flex: 1;
+  background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
+  border: 2px solid #5d4e37;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.cuttingBoard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.cuttingBoard::after {
+  content: '🔪';
+  font-size: 32px;
+}
+
+/* 고기 스프라이트 */
+.meat {
+  width: 80%;
+  height: 60%;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  border-radius: 20px;
+  position: relative;
+  transition: all 0.3s;
+  cursor: grab;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 임시 트레이 내 고기 크기 조정 */
+.tempTray .meat {
+  width: 90%;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  flex-shrink: 0;
+}
+
+.meat.dragging {
+  opacity: 0.5;
+  transform: scale(0.9);
+  z-index: 1000;
+}
+
+.meat.flipping {
+  transform: rotateY(180deg);
+}
+
+.meat.long-pressing {
+  animation: longPressDelete 1s ease-in-out;
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+  filter: brightness(0.7);
+}
+
+.meat.raw {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.meat.cooking {
+  background: linear-gradient(135deg, #d35400 0%, #a04000 100%);
+  animation: sizzle 0.5s infinite alternate;
+}
+
+.meat.perfect {
+  background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
+}
+
+.meat.burnt {
+  background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+}
+
+.meat.cold {
+  background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+}
+
+/* 고기 상태 표시 */
+.meat-status {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 16px;
+  z-index: 10;
+}
+
+.cooking-indicator,
+.perfect-indicator,
+.burnt-indicator,
+.cold-indicator {
+  animation: pulse 1s infinite;
+}
+
+.flip-hint {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: white;
+  background: rgba(0,0,0,0.7);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  animation: fadeInOut 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes sizzle {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+@keyframes longPressDelete {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.9); }
+  100% { transform: scale(0.8); opacity: 0.5; }
+}
+
+/* 고기 썰기 화면 */
+.cuttingScreen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
+  position: relative;
+}
+
+.cuttingBoardLarge {
+  width: 400px;
+  height: 300px;
+  background: linear-gradient(90deg, #a0845c 0%, #8b6f47 25%, #a0845c 50%, #8b6f47 75%, #a0845c 100%);
+  border: 5px solid #5d4e37;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.cuttingMeat {
+  width: 300px;
+  height: 200px;
+  background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
+  border-radius: 20px;
+  position: relative;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.cuttingMeatDisplay {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cuttingControls {
+  position: absolute;
+  bottom: 30px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 50px;
+}
+
+.controlBtn {
+  padding: 15px 30px;
+  font-size: 18px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.controlBtn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+}
+
+/* HUD */
+.hud {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 30px;
+  background: rgba(0,0,0,0.7);
+  padding: 10px 30px;
+  border-radius: 15px;
+  z-index: 100;
+}
+
+.hudItem {
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 주문 표시 */
+.orderDisplay {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.95);
+  padding: 15px 30px;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #2c3e50;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  animation: orderPulse 2s infinite;
+}
+
+@keyframes orderPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+
+/* 시작 화면 */
+.startScreen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.startScreen h1 {
+  font-size: 48px;
+  color: white;
+  margin-bottom: 30px;
+  text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+}
+
+.startBtn {
+  padding: 20px 50px;
+  font-size: 24px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+.startBtn:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+/* 메시지 팝업 */
+.message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.95);
+  padding: 20px 40px;
+  border-radius: 15px;
+  font-size: 24px;
+  font-weight: bold;
+  z-index: 150;
+  animation: messagePopup 0.5s ease-out;
+  white-space: pre-line;
+}
+
+@keyframes messagePopup {
+  0% { transform: translate(-50%, -50%) scale(0); }
+  50% { transform: translate(-50%, -50%) scale(1.1); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.message.success {
+  color: #27ae60;
+  border: 3px solid #27ae60;
+}
+
+.message.warning {
+  color: #f39c12;
+  border: 3px solid #f39c12;
+}
+
+.message.error {
+  color: #e74c3c;
+  border: 3px solid #e74c3c;
+}

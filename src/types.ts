@@ -1,0 +1,53 @@
+// 게임 상태 타입 정의
+export interface GameState {
+  score: number
+  currentOrder: Order | null
+  orderCount: number
+  meats: Meat[]
+  cuttingMeats: Meat[]
+  isGameActive: boolean
+}
+
+export interface Order {
+  name: string
+  pieces: number
+}
+
+export interface Meat {
+  id: number
+  cookingTime: number
+  location: string
+  slotIndex: number | null
+  isHalf: boolean
+  flipCount: number
+  sideCookingTime: number
+  coolingTime?: number
+  sideACookingTime?: number // A면 조리 시간
+  sideBCookingTime?: number // B면 조리 시간
+  sideAState?: string // A면 익힘 상태
+  sideBState?: string // B면 익힘 상태
+  temperature?: string // 온도 상태 (cold/hot)
+  continuousCookingTime?: number // 연속 조리 시간 (한번에 조리되는 시간)
+  isDragging?: boolean
+}
+
+// 주문 타입
+export const orderTypes: Order[] = [
+  { name: '일반', pieces: 1 },
+  { name: '특', pieces: 1.5 },
+  { name: '특대', pieces: 2 }
+]
+
+// 고기 익힘 상태
+export const meatStates = {
+  RAW: 'raw',
+  SEARED: 'seared', // 초벌
+  PERFECT: 'perfect', // 익음
+  BURNT: 'burnt'
+}
+
+// 고기 온도 상태
+export const temperatureStates = {
+  COLD: 'cold', // 차가움 (기본값)
+  HOT: 'hot'    // 뜨거움
+}
