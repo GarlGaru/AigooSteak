@@ -59,9 +59,7 @@ function App() {
   }, [generateOrder]);
 
   // 새 고기 생성
-  const createNewMeat = useCallback(() => {
-    if (!gameState.isGameActive) return;
-
+  const createNewMeat = useCallback((): Meat => {
     const meat: Meat = {
       id: Date.now(),
       cookingTime: 0,
@@ -84,7 +82,9 @@ function App() {
       ...prev,
       meats: [...prev.meats, meat],
     }));
-  }, [gameState.isGameActive]);
+
+    return meat;
+  }, []);
 
   // 냉장고로 고기 이동
   const handleFridgeDrop = useCallback((meat: Meat) => {
