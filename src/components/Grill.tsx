@@ -1,27 +1,79 @@
-import { useState } from 'react'
-import { type Meat } from '../types'
+import { type Meat, meatStates } from '../types'
 import MeatComponent from './Meat'
 
 interface GrillProps {
   meats: Meat[]
-  onMeatDragStart: (meat: Meat) => void
-  onMeatDragEnd: () => void
   onMeatDrop: (meat: Meat, slotIndex: number) => void
-  onMeatFlip: (meat: Meat) => void
-  onMeatDelete: (meat: Meat) => void
-  onMeatStateChange: (meat: Meat) => void
+  onMeatUpdate: (meat: Meat) => void
 }
 
 export default function Grill({
   meats,
-  onMeatDragStart,
-  onMeatDragEnd,
   onMeatDrop,
-  onMeatFlip,
-  onMeatDelete,
-  onMeatStateChange
+  onMeatUpdate
 }: GrillProps) {
-  const [draggedMeat, setDraggedMeat] = useState<Meat | null>(null)
+
+  // 불판에서 고기 조리 로직
+  const handleCook = (meat: Meat) => {
+    const newCookingTime = meat.cookingTime + 1;
+    const isBottomSideA = meat.flipCount % 2 === 0;
+
+    const newSideACookingTime = isBottomSideA
+      ? (meat.sideACookingTime || 0) + 1
+      : meat.sideACookingTime || 0;
+    const newSideBCookingTime = !isBottomSideA
+      ? (meat.sideBCookingTime || 0) + 1
+      : meat.sideBCookingTime || 0;
+
+    let sideAState = meat.sideAState || meatStates.RAW;
+    let sideBState = meat.sideBState || meatStates.RAW;
+
+    const newContinuousCookingTime = (meat.continuousCookingTime || 0) + 1;
+
+    // 현재 불판에 닿는 면만 상태 업데이트
+    if (isBottomSideA) {
+      if (newSideACookingTime >= 25) {
+        sideAState = meatStates.BURNT;
+      } else if (newSideACookingTime >= 20) {
+        sideAState = meatStates.PERFECT;
+      } else if (newSideACookingTime >= 10) {
+        sideAState = meatStates.SEARED;
+      } else if (newSideACookingTime > 0) {
+        sideAState = meatStates.RAW;
+      }
+    } else {
+      if (newSideBCookingTime >= 25) {
+        sideBState = meatStates.BURNT;
+      } else if (newSideBCookingTime >= 20) {
+        sideBState = meatStates.PERFECT;
+      } else if (newSideBCookingTime >= 10) {
+        sideBState = meatStates.SEARED;
+      } else if (newSideBCookingTime > 0) {
+        sideBState = meatStates.RAW;
+      }
+    }
+
+    // 한번에 15초 이상 조리하면 그 면이 탐
+    if (newContinuousCookingTime >= 15) {
+      if (isBottomSideA) {
+        sideAState = meatStates.BURNT;
+      } else {
+        sideBState = meatStates.BURNT;
+      }
+    }
+
+    const updatedMeat: Meat = {
+      ...meat,
+      cookingTime: newCookingTime,
+      sideACookingTime: newSideACookingTime,
+      sideBCookingTime: newSideBCookingTime,
+      sideAState: sideAState,
+      sideBState: sideBState,
+      continuousCookingTime: newContinuousCookingTime,
+    };
+
+    onMeatUpdate(updatedMeat);
+  };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -36,16 +88,6 @@ export default function Grill({
     if (meat) {
       onMeatDrop(meat, slotIndex)
     }
-  }
-
-  const handleMeatDragStart = (meat: Meat) => {
-    setDraggedMeat(meat)
-    onMeatDragStart(meat)
-  }
-
-  const handleMeatDragEnd = () => {
-    setDraggedMeat(null)
-    onMeatDragEnd()
   }
 
   return (
@@ -63,12 +105,7 @@ export default function Grill({
               <MeatComponent
                 key={meat.id}
                 meat={meat}
-                onDragStart={handleMeatDragStart}
-                onDragEnd={handleMeatDragEnd}
-                onFlip={onMeatFlip}
-                onDelete={onMeatDelete}
-                onStateChange={onMeatStateChange}
-                isDragging={draggedMeat?.id === meat.id}
+                onCook={() => handleCook(meat)}
               />
             ))
           }

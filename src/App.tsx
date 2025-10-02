@@ -13,6 +13,7 @@ import Timer from "./components/Timer";
 import TempTray from "./components/TempTray";
 import CuttingBoard from "./components/CuttingBoard";
 import CuttingScreen from "./components/CuttingScreen";
+import { MeatContext } from "./contexts/MeatContext";
 
 function App() {
   // 게임 상태
@@ -78,6 +79,8 @@ function App() {
       isDragging: false,
     };
 
+    console.log(`고기 생성: ID=${meat.id}`);
+
     setGameState((prev) => ({
       ...prev,
       meats: [...prev.meats, meat],
@@ -94,6 +97,7 @@ function App() {
       meat.sideBState === meatStates.RAW &&
       meat.cookingTime === 0
     ) {
+      console.log(`고기 삭제 (냉장고 반납): ID=${meat.id}`);
       setGameState((prev) => ({
         ...prev,
         meats: prev.meats.filter((m) => m.id !== meat.id),
@@ -115,25 +119,6 @@ function App() {
             }
           : m
       ),
-    }));
-  }, []);
-
-  // 고기 드래그 시작
-  const handleMeatDragStart = useCallback((meat: Meat) => {
-    // 드래그 중인 고기 표시
-    setGameState((prev) => ({
-      ...prev,
-      meats: prev.meats.map((m) =>
-        m.id === meat.id ? { ...m, isDragging: true } : m
-      ),
-    }));
-  }, []);
-
-  // 고기 드래그 종료
-  const handleMeatDragEnd = useCallback(() => {
-    setGameState((prev) => ({
-      ...prev,
-      meats: prev.meats.map((m) => ({ ...m, isDragging: false })),
     }));
   }, []);
 
@@ -169,10 +154,6 @@ function App() {
 
   // 고기 뒤집기
   const handleMeatFlip = useCallback((meat: Meat) => {
-    console.log(
-      `앱에서 뒤집기 처리: sideAState=${meat.sideAState}, sideBState=${meat.sideBState}, flipCount=${meat.flipCount}`
-    );
-
     // 모든 상태에서 뒤집기 가능
     setGameState((prev) => ({
       ...prev,
@@ -193,6 +174,7 @@ function App() {
 
   // 고기 삭제 (길게 누르기)
   const handleMeatDelete = useCallback((meat: Meat) => {
+    console.log(`고기 삭제: ID=${meat.id}`);
     setGameState((prev) => ({
       ...prev,
       meats: prev.meats.filter((m) => m.id !== meat.id),
@@ -320,11 +302,6 @@ function App() {
       ],
       cuttingMeats: [],
     }));
-
-    showMessage(
-      `고기를 썰었습니다! ${newHalfMeats.length}개의 반쪽 고기가 생성되었습니다.`,
-      "success"
-    );
   }, [gameState.meats, showMessage]);
 
   // 플레이팅
@@ -430,8 +407,8 @@ function App() {
     startGame();
   }, [startGame]);
 
-  // 고기 상태 변화 처리
-  const handleMeatStateChange = useCallback((updatedMeat: Meat) => {
+  // 고기 상태 업데이트 (컨테이너에서 계산된 결과 반영)
+  const handleMeatUpdate = useCallback((updatedMeat: Meat) => {
     setGameState((prev) => ({
       ...prev,
       meats: prev.meats.map((m) => (m.id === updatedMeat.id ? updatedMeat : m)),
@@ -439,101 +416,85 @@ function App() {
   }, []);
 
   return (
-    <div className="gameContainer">
-      {/* HUD */}
-      <div className="hud">
-        <div className="hudItem">
-          <span>🎯 점수:</span>
-          <span>{gameState.score}</span>
-        </div>
-        <div className="hudItem">
-          <span>📋 주문:</span>
-          <span>{gameState.orderCount}</span>
-        </div>
-      </div>
-
-      {/* 주문 표시 */}
-      {gameState.currentOrder && (
-        <div className="orderDisplay">
-          주문 #{gameState.orderCount}: {gameState.currentOrder.name} 스테이크 (
-          {gameState.currentOrder.pieces}장)
-        </div>
-      )}
-
-      {/* 메인 플레이 화면 */}
-      {currentScreen === "main" && (
-        <div className="mainScreen">
-          {/* 불판 */}
-          <Grill
-            meats={gameState.meats}
-            onMeatDragStart={handleMeatDragStart}
-            onMeatDragEnd={handleMeatDragEnd}
-            onMeatDrop={handleMeatDrop}
-            onMeatFlip={handleMeatFlip}
-            onMeatDelete={handleMeatDelete}
-            onMeatStateChange={handleMeatStateChange}
-          />
-
-          {/* 냉장고 */}
-          <Fridge
-            meats={gameState.meats}
-            onMeatDragStart={handleMeatDragStart}
-            onMeatDragEnd={handleMeatDragEnd}
-            onMeatDrop={handleFridgeDrop}
-            onCreateMeat={createNewMeat}
-          />
-
-          {/* 하단 영역 */}
-          <div className="bottomArea">
-            {/* 타이머 */}
-            <Timer />
-
-            {/* 임시 트레이 */}
-            <TempTray
-              meats={gameState.meats}
-              onMeatDragStart={handleMeatDragStart}
-              onMeatDragEnd={handleMeatDragEnd}
-              onMeatDrop={handleTempTrayDrop}
-              onMeatFlip={handleMeatFlip}
-              onMeatDelete={handleMeatDelete}
-              onMeatStateChange={handleMeatStateChange}
-            />
-
-            {/* 도마 */}
-            <CuttingBoard
-              meats={gameState.meats}
-              onMeatDragStart={handleMeatDragStart}
-              onMeatDragEnd={handleMeatDragEnd}
-              onMeatDrop={handleCuttingBoardDrop}
-              onMeatFlip={handleMeatFlip}
-              onMeatDelete={handleMeatDelete}
-              onMeatStateChange={handleMeatStateChange}
-              onCuttingBoardClick={openCuttingScreen}
-            />
+    <MeatContext.Provider
+      value={{ onMeatFlip: handleMeatFlip, onMeatDelete: handleMeatDelete }}
+    >
+      <div className="gameContainer">
+        {/* HUD */}
+        <div className="hud">
+          <div className="hudItem">
+            <span>🎯 점수:</span>
+            <span>{gameState.score}</span>
+          </div>
+          <div className="hudItem">
+            <span>📋 주문:</span>
+            <span>{gameState.orderCount}</span>
           </div>
         </div>
-      )}
 
-      {/* 고기 썰기 화면 */}
-      {currentScreen === "cutting" && (
-        <CuttingScreen
-          meats={gameState.meats}
-          onClose={closeCuttingScreen}
-          onCutMeat={cutMeat}
-          onPlateMeat={plateMeat}
-          onMeatDragStart={handleMeatDragStart}
-          onMeatDragEnd={handleMeatDragEnd}
-          onMeatFlip={handleMeatFlip}
-          onMeatDelete={handleMeatDelete}
-          onMeatStateChange={handleMeatStateChange}
-        />
-      )}
+        {/* 주문 표시 */}
+        {gameState.currentOrder && (
+          <div className="orderDisplay">
+            주문 #{gameState.orderCount}: {gameState.currentOrder.name} 스테이크
+            ({gameState.currentOrder.pieces}장)
+          </div>
+        )}
 
-      {/* 메시지 팝업 */}
-      {message && (
-        <div className={`message ${message.type}`}>{message.text}</div>
-      )}
-    </div>
+        {/* 메인 플레이 화면 */}
+        {currentScreen === "main" && (
+          <div className="mainScreen">
+            {/* 불판 */}
+            <Grill
+              meats={gameState.meats}
+              onMeatDrop={handleMeatDrop}
+              onMeatUpdate={handleMeatUpdate}
+            />
+
+            {/* 냉장고 */}
+            <Fridge
+              meats={gameState.meats}
+              onMeatDrop={handleFridgeDrop}
+              onCreateMeat={createNewMeat}
+            />
+
+            {/* 하단 영역 */}
+            <div className="bottomArea">
+              {/* 타이머 */}
+              <Timer />
+
+              {/* 임시 트레이 */}
+              <TempTray
+                meats={gameState.meats}
+                onMeatDrop={handleTempTrayDrop}
+                onMeatUpdate={handleMeatUpdate}
+              />
+
+              {/* 도마 */}
+              <CuttingBoard
+                meats={gameState.meats}
+                onMeatDrop={handleCuttingBoardDrop}
+                onCuttingBoardClick={openCuttingScreen}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 고기 썰기 화면 */}
+        {currentScreen === "cutting" && (
+          <CuttingScreen
+            meats={gameState.meats}
+            onClose={closeCuttingScreen}
+            onCutMeat={cutMeat}
+            onPlateMeat={plateMeat}
+          />
+        )}
+
+        {/* 메시지 팝업 */}
+        {message && (
+          <div className={`message ${message.type}`}>{message.text}</div>
+        )}
+      </div>
+    </MeatContext.Provider>
   );
 }
 

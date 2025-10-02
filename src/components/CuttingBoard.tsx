@@ -3,23 +3,13 @@ import MeatComponent from './Meat'
 
 interface CuttingBoardProps {
   meats: Meat[]
-  onMeatDragStart: (meat: Meat) => void
-  onMeatDragEnd: () => void
   onMeatDrop: (meat: Meat) => void
-  onMeatFlip: (meat: Meat) => void
-  onMeatDelete: (meat: Meat) => void
-  onMeatStateChange: (meat: Meat) => void
   onCuttingBoardClick: () => void
 }
 
 export default function CuttingBoard({
   meats,
-  onMeatDragStart,
-  onMeatDragEnd,
   onMeatDrop,
-  onMeatFlip,
-  onMeatDelete,
-  onMeatStateChange,
   onCuttingBoardClick
 }: CuttingBoardProps) {
   const cuttingMeats = meats.filter(meat => meat.location === 'cuttingBoard')
@@ -51,11 +41,6 @@ export default function CuttingBoard({
           <MeatComponent
             key={meat.id}
             meat={meat}
-            onDragStart={onMeatDragStart}
-            onDragEnd={onMeatDragEnd}
-            onFlip={onMeatFlip}
-            onDelete={onMeatDelete}
-            onStateChange={onMeatStateChange}
           />
         ))
       ) : (

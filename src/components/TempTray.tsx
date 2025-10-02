@@ -1,25 +1,35 @@
-import { type Meat } from '../types'
+import { type Meat, temperatureStates } from '../types'
 import MeatComponent from './Meat'
 
 interface TempTrayProps {
   meats: Meat[]
-  onMeatDragStart: (meat: Meat) => void
-  onMeatDragEnd: () => void
   onMeatDrop: (meat: Meat) => void
-  onMeatFlip: (meat: Meat) => void
-  onMeatDelete: (meat: Meat) => void
-  onMeatStateChange: (meat: Meat) => void
+  onMeatUpdate: (meat: Meat) => void
 }
 
 export default function TempTray({
   meats,
-  onMeatDragStart,
-  onMeatDragEnd,
   onMeatDrop,
-  onMeatFlip,
-  onMeatDelete,
-  onMeatStateChange
+  onMeatUpdate
 }: TempTrayProps) {
+
+  // 트레이에서 고기 냉각 로직
+  const handleCool = (meat: Meat) => {
+    const coolingTime = (meat.coolingTime || 0) + 1;
+
+    const updatedMeat: Meat = coolingTime >= 20
+      ? {
+          ...meat,
+          temperature: temperatureStates.COLD,
+          coolingTime: coolingTime,
+        }
+      : {
+          ...meat,
+          coolingTime: coolingTime,
+        };
+
+    onMeatUpdate(updatedMeat);
+  };
   const trayMeats = meats.filter(meat => meat.location === 'tempTray')
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -48,11 +58,7 @@ export default function TempTray({
           <MeatComponent
             key={meat.id}
             meat={meat}
-            onDragStart={onMeatDragStart}
-            onDragEnd={onMeatDragEnd}
-            onFlip={onMeatFlip}
-            onDelete={onMeatDelete}
-            onStateChange={onMeatStateChange}
+            onCool={() => handleCool(meat)}
           />
         ))
       ) : (

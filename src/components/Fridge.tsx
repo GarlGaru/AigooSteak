@@ -2,16 +2,12 @@ import { type Meat } from "../types";
 
 interface FridgeProps {
   meats: Meat[];
-  onMeatDragStart: (meat: Meat) => void;
-  onMeatDragEnd: () => void;
   onMeatDrop: (meat: Meat) => void;
   onCreateMeat: () => Meat;
 }
 
 export default function Fridge({
   meats,
-  onMeatDragStart,
-  onMeatDragEnd,
   onMeatDrop,
   onCreateMeat,
 }: FridgeProps) {
@@ -34,7 +30,6 @@ export default function Fridge({
     // 냉장고 이미지를 드래그할 때 새 고기 생성
     const newMeat = onCreateMeat();
     e.dataTransfer.setData("text/plain", newMeat.id.toString());
-    onMeatDragStart(newMeat);
   };
 
   return (
@@ -49,7 +44,6 @@ export default function Fridge({
         alt="생고기"
         draggable={true}
         onDragStart={handleDragStart}
-        onDragEnd={onMeatDragEnd}
         style={{ cursor: "grab", width: "100px", height: "auto" }}
       />
     </div>
