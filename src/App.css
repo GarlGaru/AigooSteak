@@ -7,7 +7,7 @@
 
 body {
   font-family: 'Arial', sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #313131 0%, #333333 100%);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -17,23 +17,51 @@ body {
 
 .gameContainer {
   width: 900px;
-  height: 600px;
-  background: #2c3e50;
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  /* background: #2c3e50; */
+  /* border-radius: 20px; */
+  /* box-shadow: 0 20px 40px rgba(0,0,0,0.4); */
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 10px;
 }
 
-/* 메인 플레이 화면 */
-.mainScreen {
+/* 점수 표시 */
+.scoreDisplay {
+  text-align: center;
+  padding: 10px;
+  background: linear-gradient(135deg, #8b4513, #a0522d);
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+/* 주문 표시 */
+.orderDisplay {
+  text-align: center;
+  padding: 10px 20px;
+  margin: 10px 0;
+  background: linear-gradient(135deg, #f4e4c1, #e8d4a8);
+  font-size: 20px;
+  font-weight: bold;
+  color: #3e2723;
+  animation: orderPulse 2s infinite;
+}
+
+@keyframes orderPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* 메인 그리드 */
+.mainGrid {
   width: 100%;
-  height: 100%;
+  height: 500px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 10px;
-  padding: 10px;
 }
 
 /* 불판 영역 */
@@ -73,7 +101,7 @@ body {
 .fridge {
   grid-column: 2;
   grid-row: 1;
-  background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+  background: linear-gradient(135deg, #2671a3 0%, #2980b9 100%);
   border: 3px solid #1f618d;
   border-radius: 15px;
   display: flex;
@@ -382,49 +410,31 @@ body {
   box-shadow: 0 8px 20px rgba(0,0,0,0.4);
 }
 
-/* HUD */
-.hud {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+/* 폐기 영역 */
+.trashZone {
+  width: 220px;
+  height: 60px;
+  margin: 10px 0 0 auto;
+  margin-right: 5px;
+  background: linear-gradient(135deg, #424242, #616161);
+  border: 2px solid #212121;
+  border-radius: 10px;
   display: flex;
-  gap: 30px;
-  background: rgba(0,0,0,0.7);
-  padding: 10px 30px;
-  border-radius: 15px;
-  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
-.hudItem {
+.trashZone:hover {
+  background: linear-gradient(135deg, #616161, #757575);
+  transform: scale(1.05);
+}
+
+.trashZone span {
   color: white;
   font-size: 18px;
   font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* 주문 표시 */
-.orderDisplay {
-  position: absolute;
-  top: 70px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255,255,255,0.95);
-  padding: 15px 30px;
-  border-radius: 10px;
-  font-size: 20px;
-  font-weight: bold;
-  color: #2c3e50;
-  z-index: 100;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-  animation: orderPulse 2s infinite;
-}
-
-@keyframes orderPulse {
-  0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.05); }
 }
 
 /* 시작 화면 */

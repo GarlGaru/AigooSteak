@@ -5,10 +5,7 @@ interface FridgeProps {
   onMeatDrop: (meat: Meat) => void;
 }
 
-export default function Fridge({
-  meats,
-  onMeatDrop,
-}: FridgeProps) {
+export default function Fridge({ meats, onMeatDrop }: FridgeProps) {
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
@@ -37,11 +34,7 @@ export default function Fridge({
 
   return (
     <div className="fridge" onDragOver={handleDragOver} onDrop={handleDrop}>
-      <span>
-        냉장고
-        <br />
-        드래그해서 고기 꺼내기
-      </span>
+      <span>드래그해서 고기 꺼내기</span>
       <img
         src="/raw.png"
         alt="생고기"

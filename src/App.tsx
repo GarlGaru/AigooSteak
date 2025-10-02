@@ -13,6 +13,9 @@ import Timer from "./components/Timer";
 import TempTray from "./components/TempTray";
 import CuttingBoard from "./components/CuttingBoard";
 import CuttingScreen from "./components/CuttingScreen";
+import ScoreDisplay from "./components/ScoreDisplay";
+import OrderDisplay from "./components/OrderDisplay";
+import TrashZone from "./components/TrashZone";
 import { MeatContext } from "./contexts/MeatContext";
 
 function App() {
@@ -491,65 +494,59 @@ function App() {
       value={{ onMeatFlip: handleMeatFlip, onMeatDelete: handleMeatDelete }}
     >
       <div className="gameContainer">
-        {/* HUD */}
-        <div className="hud">
-          <div className="hudItem">
-            <span>🎯 점수:</span>
-            <span>{gameState.score}</span>
-          </div>
-          <div className="hudItem">
-            <span>📋 주문:</span>
-            <span>{gameState.orderCount}</span>
-          </div>
-        </div>
+        {/* 점수 표시 */}
+        <ScoreDisplay score={gameState.score} />
 
         {/* 주문 표시 */}
-        {gameState.currentOrder && (
-          <div className="orderDisplay">
-            주문 #{gameState.orderCount}: {gameState.currentOrder.name} 스테이크
-            ({gameState.currentOrder.pieces}장)
-          </div>
-        )}
+        <OrderDisplay
+          currentOrder={gameState.currentOrder}
+          orderCount={gameState.orderCount}
+        />
 
         {/* 메인 플레이 화면 */}
         {currentScreen === "main" && (
-          <div className="mainScreen">
-            {/* 불판 */}
-            <Grill
-              meats={gameState.meats}
-              onMeatDrop={handleMeatDrop}
-              onMeatUpdate={handleMeatUpdate}
-              getMeatFromDrag={getMeatFromDrag}
-            />
-
-            {/* 냉장고 */}
-            <Fridge
-              meats={gameState.meats}
-              onMeatDrop={handleFridgeDrop}
-            />
-
-            {/* 하단 영역 */}
-            <div className="bottomArea">
-              {/* 타이머 */}
-              <Timer />
-
-              {/* 임시 트레이 */}
-              <TempTray
+          <>
+            <div className="mainGrid">
+              {/* 불판 */}
+              <Grill
                 meats={gameState.meats}
-                onMeatDrop={handleTempTrayDrop}
+                onMeatDrop={handleMeatDrop}
                 onMeatUpdate={handleMeatUpdate}
                 getMeatFromDrag={getMeatFromDrag}
               />
 
-              {/* 도마 */}
-              <CuttingBoard
+              {/* 냉장고 */}
+              <Fridge
                 meats={gameState.meats}
-                onMeatDrop={handleCuttingBoardDrop}
-                onCuttingBoardClick={openCuttingScreen}
-                getMeatFromDrag={getMeatFromDrag}
+                onMeatDrop={handleFridgeDrop}
               />
+
+              {/* 하단 영역 */}
+              <div className="bottomArea">
+                {/* 타이머 */}
+                <Timer />
+
+                {/* 임시 트레이 */}
+                <TempTray
+                  meats={gameState.meats}
+                  onMeatDrop={handleTempTrayDrop}
+                  onMeatUpdate={handleMeatUpdate}
+                  getMeatFromDrag={getMeatFromDrag}
+                />
+
+                {/* 도마 */}
+                <CuttingBoard
+                  meats={gameState.meats}
+                  onMeatDrop={handleCuttingBoardDrop}
+                  onCuttingBoardClick={openCuttingScreen}
+                  getMeatFromDrag={getMeatFromDrag}
+                />
+              </div>
             </div>
-          </div>
+
+            {/* 폐기 영역 */}
+            <TrashZone />
+          </>
         )}
 
         {/* 고기 썰기 화면 */}
