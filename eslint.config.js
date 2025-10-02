@@ -15,9 +15,25 @@ export default defineConfig([
       reactHooks.configs['recommended-latest'],
       reactRefresh.configs.vite,
     ],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
+    },
+    rules: {
+      "@typescript-eslint/no-restricted-types": [
+        "error",
+        {
+          "types": {
+            "NodeJS.Timeout": {
+              "message":
+                "Because of this app run in browser, must use ReturnType<typeof setTimeout> instead of NodeJS.Timeout."
+            }
+          }
+        }
+      ]
     },
   },
 ])
