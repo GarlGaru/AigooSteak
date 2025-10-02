@@ -3,7 +3,6 @@ import { type Meat } from '../types';
 
 interface MeatContextType {
   onMeatFlip: (meat: Meat) => void;
-  onMeatDelete: (meat: Meat) => void;
 }
 
 export const MeatContext = createContext<MeatContextType | null>(null);

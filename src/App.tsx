@@ -491,7 +491,7 @@ function App() {
 
   return (
     <MeatContext.Provider
-      value={{ onMeatFlip: handleMeatFlip, onMeatDelete: handleMeatDelete }}
+      value={{ onMeatFlip: handleMeatFlip }}
     >
       <div className="gameContainer">
         {/* 점수 표시 */}
@@ -545,7 +545,10 @@ function App() {
             </div>
 
             {/* 폐기 영역 */}
-            <TrashZone />
+            <TrashZone
+              getMeatFromDrag={getMeatFromDrag}
+              onMeatDelete={handleMeatDelete}
+            />
           </>
         )}
 

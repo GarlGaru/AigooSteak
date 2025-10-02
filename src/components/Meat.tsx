@@ -17,12 +17,10 @@ export default function MeatComponent({
   onDragStart,
   onDragEnd,
 }: MeatProps) {
-  const { onMeatFlip, onMeatDelete } = useMeatContext();
+  const { onMeatFlip } = useMeatContext();
   const [isFlipping, setIsFlipping] = useState(false);
-  const [isLongPressing, setIsLongPressing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const meatRef = useRef<HTMLDivElement>(null);
-  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 조리 타이머 (불판에서만)
   useEffect(() => {
@@ -96,13 +94,6 @@ export default function MeatComponent({
       "data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=";
     e.dataTransfer.setDragImage(emptyImg, 0, 0);
 
-    // 드래그 시작 시 길게 누르기 타이머 취소
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-    setIsLongPressing(false);
-
     setIsDragging(true);
     if (onDragStart) onDragStart(meat);
   };
@@ -113,36 +104,9 @@ export default function MeatComponent({
     if (onDragEnd) onDragEnd();
   };
 
-  // 길게 누르기 시작
-  const handleMouseDown = () => {
-    setIsLongPressing(false);
-    longPressTimer.current = setTimeout(() => {
-      setIsLongPressing(true);
-      onMeatDelete(meat);
-    }, 1000); // 1초 동안 누르면 폐기
-  };
-
-  // 길게 누르기 취소
-  const handleMouseUp = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-
-    // 길게 누르지 않았으면 뒤집기
-    if (!isLongPressing) {
-      handleFlip();
-    }
-    setIsLongPressing(false);
-  };
-
-  // 마우스가 벗어나면 길게 누르기 취소
-  const handleMouseLeave = () => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-    setIsLongPressing(false);
+  // 클릭 시 뒤집기
+  const handleClick = () => {
+    handleFlip();
   };
 
   return (
@@ -156,15 +120,11 @@ export default function MeatComponent({
           ? meat.sideAState || meatStates.RAW
           : meat.sideBState || meatStates.RAW;
         return topSideState;
-      })()} ${isDragging ? "dragging" : ""} ${isFlipping ? "flipping" : ""} ${
-        isLongPressing ? "long-pressing" : ""
-      }`}
+      })()} ${isDragging ? "dragging" : ""} ${isFlipping ? "flipping" : ""}`}
       draggable
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
+      onClick={handleClick}
       style={{
         backgroundImage: `url(${getMeatImage()})`,
         backgroundSize: "contain",
