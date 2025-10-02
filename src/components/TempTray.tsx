@@ -5,12 +5,14 @@ interface TempTrayProps {
   meats: Meat[]
   onMeatDrop: (meat: Meat) => void
   onMeatUpdate: (meat: Meat) => void
+  getMeatFromDrag: (meatId: number) => Meat | undefined
 }
 
 export default function TempTray({
   meats,
   onMeatDrop,
-  onMeatUpdate
+  onMeatUpdate,
+  getMeatFromDrag
 }: TempTrayProps) {
 
   // 트레이에서 고기 냉각 로직
@@ -40,7 +42,7 @@ export default function TempTray({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     const meatId = parseInt(e.dataTransfer.getData('text/plain'))
-    const meat = meats.find(m => m.id === meatId)
+    const meat = getMeatFromDrag(meatId)
 
     if (meat) {
       onMeatDrop(meat)

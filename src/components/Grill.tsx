@@ -5,12 +5,14 @@ interface GrillProps {
   meats: Meat[]
   onMeatDrop: (meat: Meat, slotIndex: number) => void
   onMeatUpdate: (meat: Meat) => void
+  getMeatFromDrag: (meatId: number) => Meat | undefined
 }
 
 export default function Grill({
   meats,
   onMeatDrop,
-  onMeatUpdate
+  onMeatUpdate,
+  getMeatFromDrag
 }: GrillProps) {
 
   // 불판에서 고기 조리 로직
@@ -83,7 +85,7 @@ export default function Grill({
   const handleDrop = (e: React.DragEvent, slotIndex: number) => {
     e.preventDefault()
     const meatId = parseInt(e.dataTransfer.getData('text/plain'))
-    const meat = meats.find(m => m.id === meatId)
+    const meat = getMeatFromDrag(meatId)
 
     if (meat) {
       onMeatDrop(meat, slotIndex)

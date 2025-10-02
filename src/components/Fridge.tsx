@@ -3,13 +3,11 @@ import { type Meat } from "../types";
 interface FridgeProps {
   meats: Meat[];
   onMeatDrop: (meat: Meat) => void;
-  onCreateMeat: () => Meat;
 }
 
 export default function Fridge({
   meats,
   onMeatDrop,
-  onCreateMeat,
 }: FridgeProps) {
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -19,6 +17,12 @@ export default function Fridge({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     const meatId = parseInt(e.dataTransfer.getData("text/plain"));
+
+    // 가상 고기(-1)가 냉장고로 돌아옴 - 무시
+    if (meatId === -1) {
+      return;
+    }
+
     const meat = meats.find((m) => m.id === meatId);
 
     if (meat) {
@@ -27,9 +31,8 @@ export default function Fridge({
   };
 
   const handleDragStart = (e: React.DragEvent) => {
-    // 냉장고 이미지를 드래그할 때 새 고기 생성
-    const newMeat = onCreateMeat();
-    e.dataTransfer.setData("text/plain", newMeat.id.toString());
+    // 가상 고기 id인 -1 전달
+    e.dataTransfer.setData("text/plain", "-1");
   };
 
   return (

@@ -21,7 +21,25 @@ function App() {
     score: 0,
     currentOrder: null,
     orderCount: 0,
-    meats: [],
+    meats: [
+      {
+        id: -1,
+        cookingTime: 0,
+        location: "fridge",
+        slotIndex: null,
+        isHalf: false,
+        flipCount: 0,
+        sideCookingTime: 0,
+        coolingTime: 0,
+        sideACookingTime: 0,
+        sideBCookingTime: 0,
+        sideAState: meatStates.RAW,
+        sideBState: meatStates.RAW,
+        temperature: temperatureStates.COLD,
+        continuousCookingTime: 0,
+        isDragging: false,
+      },
+    ], // 가상 고기
     cuttingMeats: [],
     isGameActive: false,
   });
@@ -59,7 +77,7 @@ function App() {
     generateOrder();
   }, [generateOrder]);
 
-  // 새 고기 생성
+  // 새 고기 생성 (배열에 추가하지 않음)
   const createNewMeat = useCallback((): Meat => {
     const meat: Meat = {
       id: Date.now(),
@@ -74,20 +92,26 @@ function App() {
       sideBCookingTime: 0,
       sideAState: meatStates.RAW,
       sideBState: meatStates.RAW,
-      temperature: temperatureStates.COLD, // 냉장고에서 꺼낸 고기는 차가움
+      temperature: temperatureStates.COLD,
       continuousCookingTime: 0,
       isDragging: false,
     };
 
     console.log(`고기 생성: ID=${meat.id}`);
 
-    setGameState((prev) => ({
-      ...prev,
-      meats: [...prev.meats, meat],
-    }));
-
     return meat;
   }, []);
+
+  // 드래그에서 고기 가져오기 (-1이면 새로 생성, 아니면 기존 것 찾기)
+  const getMeatFromDrag = useCallback(
+    (meatId: number): Meat | undefined => {
+      if (meatId === -1) {
+        return createNewMeat();
+      }
+      return gameState.meats.find((m) => m.id === meatId);
+    },
+    [gameState.meats, createNewMeat]
+  );
 
   // 냉장고로 고기 이동
   const handleFridgeDrop = useCallback((meat: Meat) => {
@@ -134,20 +158,35 @@ function App() {
         return;
       }
 
-      setGameState((prev) => ({
-        ...prev,
-        meats: prev.meats.map((m) =>
-          m.id === meat.id
-            ? {
-                ...m,
-                location: "grill",
-                slotIndex,
-                isDragging: false,
-                temperature: temperatureStates.HOT,
-              }
-            : m
-        ),
-      }));
+      setGameState((prev) => {
+        const isNewMeat = !prev.meats.find((m) => m.id === meat.id);
+
+        return {
+          ...prev,
+          meats: isNewMeat
+            ? [
+                ...prev.meats,
+                {
+                  ...meat,
+                  location: "grill",
+                  slotIndex,
+                  isDragging: false,
+                  temperature: temperatureStates.HOT,
+                },
+              ]
+            : prev.meats.map((m) =>
+                m.id === meat.id
+                  ? {
+                      ...m,
+                      location: "grill",
+                      slotIndex,
+                      isDragging: false,
+                      temperature: temperatureStates.HOT,
+                    }
+                  : m
+              ),
+        };
+      });
     },
     [gameState.meats, showMessage]
   );
@@ -183,41 +222,73 @@ function App() {
 
   // 임시 트레이로 고기 이동
   const handleTempTrayDrop = useCallback((meat: Meat) => {
-    setGameState((prev) => ({
-      ...prev,
-      meats: prev.meats.map((m) =>
-        m.id === meat.id
-          ? {
-              ...m,
-              location: "tempTray",
-              slotIndex: null,
-              isDragging: false,
-              coolingTime: 0,
-              continuousCookingTime: 0,
-            }
-          : m
-      ),
-    }));
+    setGameState((prev) => {
+      const isNewMeat = !prev.meats.find((m) => m.id === meat.id);
+
+      return {
+        ...prev,
+        meats: isNewMeat
+          ? [
+              ...prev.meats,
+              {
+                ...meat,
+                location: "tempTray",
+                slotIndex: null,
+                isDragging: false,
+                coolingTime: 0,
+                continuousCookingTime: 0,
+              },
+            ]
+          : prev.meats.map((m) =>
+              m.id === meat.id
+                ? {
+                    ...m,
+                    location: "tempTray",
+                    slotIndex: null,
+                    isDragging: false,
+                    coolingTime: 0,
+                    continuousCookingTime: 0,
+                  }
+                : m
+            ),
+      };
+    });
   }, []);
 
   // 도마로 고기 이동
   const handleCuttingBoardDrop = useCallback((meat: Meat) => {
-    setGameState((prev) => ({
-      ...prev,
-      meats: prev.meats.map((m) =>
-        m.id === meat.id
-          ? {
-              ...m,
-              location: "cuttingBoard",
-              slotIndex: null,
-              isDragging: false,
-              coolingTime: 0,
-              continuousCookingTime: 0,
-            }
-          : m
-      ),
-      cuttingMeats: [...prev.cuttingMeats, meat],
-    }));
+    setGameState((prev) => {
+      const isNewMeat = !prev.meats.find((m) => m.id === meat.id);
+
+      return {
+        ...prev,
+        meats: isNewMeat
+          ? [
+              ...prev.meats,
+              {
+                ...meat,
+                location: "cuttingBoard",
+                slotIndex: null,
+                isDragging: false,
+                coolingTime: 0,
+                continuousCookingTime: 0,
+              },
+            ]
+          : prev.meats.map((m) =>
+              m.id === meat.id
+                ? {
+                    ...m,
+                    location: "cuttingBoard",
+                    slotIndex: null,
+                    isDragging: false,
+                    coolingTime: 0,
+                    continuousCookingTime: 0,
+                  }
+                : m
+            ),
+        cuttingMeats: [...prev.cuttingMeats, meat],
+      };
+    });
   }, []);
 
   // 썰기 화면 열기
@@ -448,13 +519,13 @@ function App() {
               meats={gameState.meats}
               onMeatDrop={handleMeatDrop}
               onMeatUpdate={handleMeatUpdate}
+              getMeatFromDrag={getMeatFromDrag}
             />
 
             {/* 냉장고 */}
             <Fridge
               meats={gameState.meats}
               onMeatDrop={handleFridgeDrop}
-              onCreateMeat={createNewMeat}
             />
 
             {/* 하단 영역 */}
@@ -467,6 +538,7 @@ function App() {
                 meats={gameState.meats}
                 onMeatDrop={handleTempTrayDrop}
                 onMeatUpdate={handleMeatUpdate}
+                getMeatFromDrag={getMeatFromDrag}
               />
 
               {/* 도마 */}
@@ -474,6 +546,7 @@ function App() {
                 meats={gameState.meats}
                 onMeatDrop={handleCuttingBoardDrop}
                 onCuttingBoardClick={openCuttingScreen}
+                getMeatFromDrag={getMeatFromDrag}
               />
             </div>
           </div>
