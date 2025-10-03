@@ -32,31 +32,31 @@ export default function Grill({
 
     const newContinuousCookingTime = (meat.continuousCookingTime || 0) + 1;
 
-    // 현재 불판에 닿는 면만 상태 업데이트
+    // 현재 불판에 닿는 면만 상태 업데이트 (250 ticks = 25초)
     if (isBottomSideA) {
-      if (newSideACookingTime >= 25) {
+      if (newSideACookingTime >= 250) {
         sideAState = meatStates.BURNT;
-      } else if (newSideACookingTime >= 20) {
+      } else if (newSideACookingTime >= 200) {
         sideAState = meatStates.PERFECT;
-      } else if (newSideACookingTime >= 10) {
+      } else if (newSideACookingTime >= 100) {
         sideAState = meatStates.SEARED;
       } else if (newSideACookingTime > 0) {
         sideAState = meatStates.RAW;
       }
     } else {
-      if (newSideBCookingTime >= 25) {
+      if (newSideBCookingTime >= 250) {
         sideBState = meatStates.BURNT;
-      } else if (newSideBCookingTime >= 20) {
+      } else if (newSideBCookingTime >= 200) {
         sideBState = meatStates.PERFECT;
-      } else if (newSideBCookingTime >= 10) {
+      } else if (newSideBCookingTime >= 100) {
         sideBState = meatStates.SEARED;
       } else if (newSideBCookingTime > 0) {
         sideBState = meatStates.RAW;
       }
     }
 
-    // 한번에 15초 이상 조리하면 그 면이 탐
-    if (newContinuousCookingTime >= 15) {
+    // 한번에 150 ticks (15초) 이상 조리하면 그 면이 탐
+    if (newContinuousCookingTime >= 150) {
       if (isBottomSideA) {
         sideAState = meatStates.BURNT;
       } else {

@@ -19,7 +19,7 @@ export default function TempTray({
   const handleCool = (meat: Meat) => {
     const coolingTime = (meat.coolingTime || 0) + 1;
 
-    const updatedMeat: Meat = coolingTime >= 20
+    const updatedMeat: Meat = coolingTime >= 200  // 200 ticks = 20초
       ? {
           ...meat,
           temperature: temperatureStates.COLD,

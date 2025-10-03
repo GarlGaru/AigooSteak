@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { type Meat } from '../types';
 
 interface MeatContextType {
-  onMeatFlip: (meat: Meat) => void;
+  onMeatFlip: (meatId: number) => void;
   hoveredMeatId: number | null;
   setHoveredMeatId: (id: number | null) => void;
   meats: Meat[];

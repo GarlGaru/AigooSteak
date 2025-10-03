@@ -41,11 +41,11 @@ export default function DebugTooltip() {
       }}
     >
       <div>ID: {hoveredMeat.id}</div>
-      <div>A면: {hoveredMeat.sideAState || "raw"} ({hoveredMeat.sideACookingTime || 0}s)</div>
-      <div>B면: {hoveredMeat.sideBState || "raw"} ({hoveredMeat.sideBCookingTime || 0}s)</div>
+      <div>A면: {hoveredMeat.sideAState || "raw"} ({((hoveredMeat.sideACookingTime || 0) / 10).toFixed(1)}s)</div>
+      <div>B면: {hoveredMeat.sideBState || "raw"} ({((hoveredMeat.sideBCookingTime || 0) / 10).toFixed(1)}s)</div>
       <div>온도: {hoveredMeat.temperature || "cold"}</div>
-      <div>총 굽기: {hoveredMeat.cookingTime || 0}s</div>
-      <div>연속 굽기: {hoveredMeat.continuousCookingTime || 0}s</div>
+      <div>총 굽기: {((hoveredMeat.cookingTime || 0) / 10).toFixed(1)}s</div>
+      <div>연속 굽기: {((hoveredMeat.continuousCookingTime || 0) / 10).toFixed(1)}s</div>
     </div>,
     document.body
   );

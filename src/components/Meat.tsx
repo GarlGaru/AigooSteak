@@ -28,7 +28,7 @@ export default function MeatComponent({
 
     const interval = setInterval(() => {
       onCook();
-    }, 1000);
+    }, 100);
 
     return () => clearInterval(interval);
   }, [onCook]);
@@ -39,7 +39,7 @@ export default function MeatComponent({
 
     const interval = setInterval(() => {
       onCool();
-    }, 1000);
+    }, 100);
 
     return () => clearInterval(interval);
   }, [onCool]);
@@ -78,7 +78,7 @@ export default function MeatComponent({
 
     // 애니메이션 중간에 flipCount 업데이트 및 이미지 변경
     setTimeout(() => {
-      onMeatFlip(meat);
+      onMeatFlip(meat.id);
       setIsFlipping(false);
     }, 250);
   };

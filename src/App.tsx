@@ -174,12 +174,12 @@ function App() {
   );
 
   // 고기 뒤집기
-  const handleMeatFlip = useCallback((meat: Meat) => {
+  const handleMeatFlip = useCallback((meatId: number) => {
     // 모든 상태에서 뒤집기 가능
     setGameState((prev) => ({
       ...prev,
       meats: prev.meats.map((m) => {
-        if (m.id === meat.id) {
+        if (m.id === meatId) {
           const newFlipCount = m.flipCount + 1;
 
           return {
