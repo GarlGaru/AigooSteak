@@ -18,6 +18,7 @@ export interface Meat {
   cookingTime: number
   location: string
   slotIndex: number | null
+  tempTraySlotIndex?: number | null // 임시 트레이 슬롯 인덱스 (0~9)
   isHalf: boolean
   flipCount: number
   sideCookingTime: number

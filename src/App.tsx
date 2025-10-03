@@ -224,7 +224,7 @@ function App() {
   }, []);
 
   // 임시 트레이로 고기 이동
-  const handleTempTrayDrop = useCallback((meat: Meat) => {
+  const handleTempTrayDrop = useCallback((meat: Meat, tempTraySlotIndex: number) => {
     setGameState((prev) => {
       const isNewMeat = !prev.meats.find((m) => m.id === meat.id);
 
@@ -237,6 +237,7 @@ function App() {
                 ...meat,
                 location: "tempTray",
                 slotIndex: null,
+                tempTraySlotIndex,
                 isDragging: false,
                 coolingTime: 0,
                 continuousCookingTime: 0,
@@ -248,6 +249,7 @@ function App() {
                     ...m,
                     location: "tempTray",
                     slotIndex: null,
+                    tempTraySlotIndex,
                     isDragging: false,
                     coolingTime: 0,
                     continuousCookingTime: 0,
