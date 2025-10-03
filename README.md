@@ -9,5 +9,5 @@ git clone https://github.com/GarlGaru/AigooSteak.git
 
 npm install
 
-npm run build
+npm run start
 ```
