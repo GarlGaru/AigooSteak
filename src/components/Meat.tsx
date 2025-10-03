@@ -17,7 +17,7 @@ export default function MeatComponent({
   onDragStart,
   onDragEnd,
 }: MeatProps) {
-  const { onMeatFlip } = useMeatContext();
+  const { onMeatFlip, setHoveredMeatId } = useMeatContext();
   const [isFlipping, setIsFlipping] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const meatRef = useRef<HTMLDivElement>(null);
@@ -125,6 +125,8 @@ export default function MeatComponent({
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onClick={handleClick}
+      onMouseEnter={() => setHoveredMeatId(meat.id)}
+      onMouseLeave={() => setHoveredMeatId(null)}
       style={{
         backgroundImage: `url(${getMeatImage()})`,
         backgroundSize: "contain",
@@ -137,9 +139,6 @@ export default function MeatComponent({
         transition: "transform 0.5s ease-in-out",
         opacity: 1, // 드래그 중에도 불투명하게 유지
       }}
-      title={`고기 상태: A면=${meat.sideAState || "raw"}, B면=${
-        meat.sideBState || "raw"
-      }, 온도=${meat.temperature || "cold"}${meat.isHalf ? " (절반)" : ""}`}
     ></div>
   );
 }

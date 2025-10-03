@@ -3,6 +3,9 @@ import { type Meat } from '../types';
 
 interface MeatContextType {
   onMeatFlip: (meat: Meat) => void;
+  hoveredMeatId: number | null;
+  setHoveredMeatId: (id: number | null) => void;
+  meats: Meat[];
 }
 
 export const MeatContext = createContext<MeatContextType | null>(null);

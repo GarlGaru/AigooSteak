@@ -17,6 +17,7 @@ import ScoreDisplay from "./components/ScoreDisplay";
 import OrderDisplay from "./components/OrderDisplay";
 import TrashZone from "./components/TrashZone";
 import { MeatContext } from "./contexts/MeatContext";
+import DebugTooltip from "./components/DebugTooltip";
 
 function App() {
   // 게임 상태
@@ -37,6 +38,7 @@ function App() {
   const [message, setMessage] = useState<{ text: string; type: string } | null>(
     null
   );
+  const [hoveredMeatId, setHoveredMeatId] = useState<number | null>(null);
 
   // 메시지 표시
   const showMessage = useCallback((text: string, type: string = "success") => {
@@ -457,7 +459,7 @@ function App() {
 
   return (
     <MeatContext.Provider
-      value={{ onMeatFlip: handleMeatFlip }}
+      value={{ onMeatFlip: handleMeatFlip, hoveredMeatId, setHoveredMeatId, meats: gameState.meats }}
     >
       <div className="gameContainer">
         {/* 점수 표시 */}
@@ -532,6 +534,7 @@ function App() {
           <div className={`message ${message.type}`}>{message.text}</div>
         )}
       </div>
+      <DebugTooltip />
     </MeatContext.Provider>
   );
 }
