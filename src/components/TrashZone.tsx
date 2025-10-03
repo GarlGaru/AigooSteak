@@ -1,15 +1,10 @@
 import { useState } from "react";
-import { type Meat } from "../types";
 
 interface TrashZoneProps {
-  getMeatFromDrag: (meatId: number) => Meat | undefined;
-  onMeatDelete: (meat: Meat) => void;
+  onMeatDelete: (meatId: number) => void;
 }
 
-export default function TrashZone({
-  getMeatFromDrag,
-  onMeatDelete,
-}: TrashZoneProps) {
+export default function TrashZone({ onMeatDelete }: TrashZoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -26,12 +21,12 @@ export default function TrashZone({
     e.preventDefault();
     setIsDragOver(false);
 
-    const meatId = parseInt(e.dataTransfer.getData("text/plain"));
-    const meat = getMeatFromDrag(meatId);
+    const meatIdStr = e.dataTransfer.getData("text/plain");
+    const meatId = meatIdStr ? parseInt(meatIdStr) : null;
 
-    if (meat) {
-      console.log(`고기 폐기: ID=${meat.id}`);
-      onMeatDelete(meat);
+    if (meatId !== null) {
+      console.log(`폐기 인식: ID=${meatId}`);
+      onMeatDelete(meatId);
     }
   };
 

@@ -4,7 +4,9 @@ export interface GameState {
   currentOrder: Order | null
   orderCount: number
   meats: Meat[]
-  cuttingMeats: Meat[]
+  grillSlots: (number | null)[]  // 불판 슬롯 (9개) - 고기 ID 저장
+  tempTraySlots: (number | null)[]  // 임시 트레이 슬롯 (10개) - 고기 ID 저장
+  cuttingBoardMeatIds: number[]  // 도마에 있는 고기 ID들
   isGameActive: boolean
 }
 
@@ -16,9 +18,6 @@ export interface Order {
 export interface Meat {
   id: number
   cookingTime: number
-  location: string
-  slotIndex: number | null
-  tempTraySlotIndex?: number | null // 임시 트레이 슬롯 인덱스 (0~9)
   isHalf: boolean
   flipCount: number
   sideCookingTime: number

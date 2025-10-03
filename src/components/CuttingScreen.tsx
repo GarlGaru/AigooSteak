@@ -3,6 +3,7 @@ import MeatComponent from './Meat'
 
 interface CuttingScreenProps {
   meats: Meat[]
+  cuttingBoardMeatIds: number[]
   onClose: () => void
   onCutMeat: () => void
   onPlateMeat: () => void
@@ -10,11 +11,14 @@ interface CuttingScreenProps {
 
 export default function CuttingScreen({
   meats,
+  cuttingBoardMeatIds,
   onClose,
   onCutMeat,
   onPlateMeat
 }: CuttingScreenProps) {
-  const cuttingMeats = meats.filter(meat => meat.location === 'cuttingBoard')
+  const cuttingMeats = cuttingBoardMeatIds
+    .map(id => meats.find(m => m.id === id))
+    .filter((m): m is Meat => m !== undefined)
   return (
     <div className="cuttingScreen">
       <div className="cuttingBoardLarge">

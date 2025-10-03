@@ -3,18 +3,20 @@ import MeatComponent from './Meat'
 
 interface CuttingBoardProps {
   meats: Meat[]
-  onMeatDrop: (meat: Meat) => void
+  cuttingBoardMeatIds: number[]
+  onMeatDrop: (meatId: number | null) => void
   onCuttingBoardClick: () => void
-  getMeatFromDrag: (meatId: number) => Meat | undefined
 }
 
 export default function CuttingBoard({
   meats,
+  cuttingBoardMeatIds,
   onMeatDrop,
-  onCuttingBoardClick,
-  getMeatFromDrag
+  onCuttingBoardClick
 }: CuttingBoardProps) {
-  const cuttingMeats = meats.filter(meat => meat.location === 'cuttingBoard')
+  const cuttingMeats = cuttingBoardMeatIds
+    .map(id => meats.find(m => m.id === id))
+    .filter((m): m is Meat => m !== undefined)
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -23,17 +25,15 @@ export default function CuttingBoard({
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
-    const meatId = parseInt(e.dataTransfer.getData('text/plain'))
-    const meat = getMeatFromDrag(meatId)
+    const meatIdStr = e.dataTransfer.getData('text/plain')
+    const meatId = meatIdStr ? parseInt(meatIdStr) : null
 
-    if (meat) {
-      onMeatDrop(meat)
-    }
+    onMeatDrop(meatId)
   }
 
   return (
-    <div 
-      className="cuttingBoard" 
+    <div
+      className="cuttingBoard"
       onClick={onCuttingBoardClick}
       onDragOver={handleDragOver}
       onDrop={handleDrop}

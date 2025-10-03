@@ -3,16 +3,16 @@ import MeatComponent from './Meat'
 
 interface TempTrayProps {
   meats: Meat[]
-  onMeatDrop: (meat: Meat, slotIndex: number) => void
+  tempTraySlots: (number | null)[]
+  onMeatDrop: (meatId: number | null, slotIndex: number) => void
   onMeatUpdate: (meat: Meat) => void
-  getMeatFromDrag: (meatId: number) => Meat | undefined
 }
 
 export default function TempTray({
   meats,
+  tempTraySlots,
   onMeatDrop,
-  onMeatUpdate,
-  getMeatFromDrag
+  onMeatUpdate
 }: TempTrayProps) {
 
   // 트레이에서 고기 냉각 로직
@@ -33,8 +33,6 @@ export default function TempTray({
     onMeatUpdate(updatedMeat);
   };
 
-  const trayMeats = meats.filter(meat => meat.location === 'tempTray')
-
   const handleSlotDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
@@ -42,34 +40,19 @@ export default function TempTray({
 
   const handleSlotDrop = (slotIndex: number) => (e: React.DragEvent) => {
     e.preventDefault()
-    const meatId = parseInt(e.dataTransfer.getData('text/plain'))
+    const meatIdStr = e.dataTransfer.getData('text/plain')
+    const meatId = meatIdStr ? parseInt(meatIdStr) : null
 
-    // 해당 슬롯에 이미 고기가 있는지 확인
-    const existingMeat = trayMeats.find(m => m.tempTraySlotIndex === slotIndex)
-    if (existingMeat) {
-      return
-    }
-
-    // 새 고기(-1)이고 트레이가 10개 이상이면 드랍 거부
-    if (meatId === -1 && trayMeats.length >= 10) {
-      return
-    }
-
-    const meat = getMeatFromDrag(meatId)
-
-    if (meat) {
-      // 기존 고기의 경우에도 10개 체크
-      if (meatId !== -1 && trayMeats.length >= 10) {
-        return
-      }
-      onMeatDrop(meat, slotIndex)
-    }
+    onMeatDrop(meatId, slotIndex)
   }
+
+  const meatCount = tempTraySlots.filter(id => id !== null).length
 
   return (
     <div className="tempTray">
       {Array.from({ length: 10 }).map((_, slotIndex) => {
-        const meatInSlot = trayMeats.find(m => m.tempTraySlotIndex === slotIndex)
+        const meatId = tempTraySlots[slotIndex]
+        const meat = meatId !== null ? meats.find(m => m.id === meatId) : null
 
         return (
           <div
@@ -82,17 +65,17 @@ export default function TempTray({
               height: '100%',
             }}
           >
-            {meatInSlot ? (
+            {meat && (
               <MeatComponent
-                key={meatInSlot.id}
-                meat={meatInSlot}
-                onCool={() => handleCool(meatInSlot)}
+                key={meat.id}
+                meat={meat}
+                onCool={() => handleCool(meat)}
               />
-            ) : null}
+            )}
           </div>
         )
       })}
-      {trayMeats.length === 0 && (
+      {meatCount === 0 && (
         <span style={{
           color: 'white',
           fontWeight: 'bold',

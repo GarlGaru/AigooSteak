@@ -3,16 +3,16 @@ import MeatComponent from './Meat'
 
 interface GrillProps {
   meats: Meat[]
-  onMeatDrop: (meat: Meat, slotIndex: number) => void
+  grillSlots: (number | null)[]
+  onMeatDrop: (meatId: number | null, slotIndex: number) => void
   onMeatUpdate: (meat: Meat) => void
-  getMeatFromDrag: (meatId: number) => Meat | undefined
 }
 
 export default function Grill({
   meats,
+  grillSlots,
   onMeatDrop,
-  onMeatUpdate,
-  getMeatFromDrag
+  onMeatUpdate
 }: GrillProps) {
 
   // 불판에서 고기 조리 로직
@@ -84,35 +84,35 @@ export default function Grill({
 
   const handleDrop = (e: React.DragEvent, slotIndex: number) => {
     e.preventDefault()
-    const meatId = parseInt(e.dataTransfer.getData('text/plain'))
-    const meat = getMeatFromDrag(meatId)
+    const meatIdStr = e.dataTransfer.getData('text/plain')
+    const meatId = meatIdStr ? parseInt(meatIdStr) : null
 
-    if (meat) {
-      onMeatDrop(meat, slotIndex)
-    }
+    onMeatDrop(meatId, slotIndex)
   }
 
   return (
     <div className="grill">
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(slotIndex => (
-        <div 
-          key={slotIndex}
-          className="grillSlot" 
-          onDragOver={handleDragOver}
-          onDrop={(e) => handleDrop(e, slotIndex)}
-        >
-          {meats
-            .filter(meat => meat.slotIndex === slotIndex)
-            .map(meat => (
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(slotIndex => {
+        const meatId = grillSlots[slotIndex]
+        const meat = meatId !== null ? meats.find(m => m.id === meatId) : null
+
+        return (
+          <div
+            key={slotIndex}
+            className="grillSlot"
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, slotIndex)}
+          >
+            {meat && (
               <MeatComponent
                 key={meat.id}
                 meat={meat}
                 onCook={() => handleCook(meat)}
               />
-            ))
-          }
-        </div>
-      ))}
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

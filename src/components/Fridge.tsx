@@ -1,11 +1,8 @@
-import { type Meat } from "../types";
-
 interface FridgeProps {
-  meats: Meat[];
-  onMeatDrop: (meat: Meat) => void;
+  onMeatDrop: (meatId: number) => void;
 }
 
-export default function Fridge({ meats, onMeatDrop }: FridgeProps) {
+export default function Fridge({ onMeatDrop }: FridgeProps) {
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
@@ -13,23 +10,17 @@ export default function Fridge({ meats, onMeatDrop }: FridgeProps) {
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    const meatId = parseInt(e.dataTransfer.getData("text/plain"));
+    const meatIdStr = e.dataTransfer.getData("text/plain");
+    const meatId = meatIdStr ? parseInt(meatIdStr) : null;
 
-    // 가상 고기(-1)가 냉장고로 돌아옴 - 무시
-    if (meatId === -1) {
-      return;
-    }
-
-    const meat = meats.find((m) => m.id === meatId);
-
-    if (meat) {
-      onMeatDrop(meat);
+    if (meatId !== null) {
+      onMeatDrop(meatId);
     }
   };
 
   const handleDragStart = (e: React.DragEvent) => {
-    // 가상 고기 id인 -1 전달
-    e.dataTransfer.setData("text/plain", "-1");
+    // 빈 문자열 전달 (새 고기 생성 신호)
+    e.dataTransfer.setData("text/plain", "");
   };
 
   return (
