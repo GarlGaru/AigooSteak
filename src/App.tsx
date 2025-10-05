@@ -28,7 +28,7 @@ function App() {
     meats: [],
     grillSlots: Array(9).fill(null),  // 불판 9개 슬롯
     tempTraySlots: Array(10).fill(null),  // 임시 트레이 10개 슬롯
-    cuttingBoardMeatIds: [],  // 도마에 있는 고기 ID들
+    cuttingBoardSlots: Array(4).fill(null),  // 도마 4개 슬롯
     isGameActive: false,
   });
 
@@ -107,7 +107,7 @@ function App() {
         meats: prev.meats.filter((m) => m.id !== meatId),
         grillSlots: prev.grillSlots.map((id) => (id === meatId ? null : id)),
         tempTraySlots: prev.tempTraySlots.map((id) => (id === meatId ? null : id)),
-        cuttingBoardMeatIds: prev.cuttingBoardMeatIds.filter((id) => id !== meatId),
+        cuttingBoardSlots: prev.cuttingBoardSlots.map((id) => (id === meatId ? null : id)),
       }));
     }
   }, [gameState.meats]);
@@ -138,8 +138,8 @@ function App() {
             tempTraySlots: prev.tempTraySlots.map((id) =>
               id === meatId ? null : id
             ),
-            cuttingBoardMeatIds: prev.cuttingBoardMeatIds.filter(
-              (id) => id !== meatId
+            cuttingBoardSlots: prev.cuttingBoardSlots.map((id) =>
+              id === meatId ? null : id
             ),
           };
         }
@@ -164,8 +164,8 @@ function App() {
           tempTraySlots: prev.tempTraySlots.map((id) =>
             id === meatId ? null : id
           ),
-          cuttingBoardMeatIds: prev.cuttingBoardMeatIds.filter(
-            (id) => id !== meatId
+          cuttingBoardSlots: prev.cuttingBoardSlots.map((id) =>
+            id === meatId ? null : id
           ),
         };
       });
@@ -201,7 +201,7 @@ function App() {
       meats: prev.meats.filter((m) => m.id !== meatId),
       grillSlots: prev.grillSlots.map((id) => (id === meatId ? null : id)),
       tempTraySlots: prev.tempTraySlots.map((id) => (id === meatId ? null : id)),
-      cuttingBoardMeatIds: prev.cuttingBoardMeatIds.filter((id) => id !== meatId),
+      cuttingBoardSlots: prev.cuttingBoardSlots.map((id) => (id === meatId ? null : id)),
     }));
   }, []);
 
@@ -243,7 +243,7 @@ function App() {
           ),
           tempTraySlots: newTraySlots,
           grillSlots: prev.grillSlots.map((id) => (id === meatId ? null : id)),
-          cuttingBoardMeatIds: prev.cuttingBoardMeatIds.filter((id) => id !== meatId),
+          cuttingBoardSlots: prev.cuttingBoardSlots.map((id) => (id === meatId ? null : id)),
         };
       });
     },
@@ -252,195 +252,106 @@ function App() {
 
   // 도마로 고기 이동
   const handleCuttingBoardDrop = useCallback(
-    (meatId: number | null) => {
-      if (meatId === null) return; // 냉장고에서는 도마로 직접 못 감
+    (meatId: number | null, slotIndex: number) => {
+      // 슬롯이 이미 차있으면 거부
+      if (gameState.cuttingBoardSlots[slotIndex] !== null) {
+        return;
+      }
 
-      setGameState((prev) => ({
-        ...prev,
-        meats: prev.meats.map((m) =>
-          m.id === meatId ? { ...m, coolingTime: 0, continuousCookingTime: 0 } : m
-        ),
-        cuttingBoardMeatIds: [...prev.cuttingBoardMeatIds, meatId],
-        grillSlots: prev.grillSlots.map((id) => (id === meatId ? null : id)),
-        tempTraySlots: prev.tempTraySlots.map((id) => (id === meatId ? null : id)),
-      }));
+      setGameState((prev) => {
+        // 새 고기 생성 (냉장고에서)
+        if (meatId === null) {
+          const newMeat = createNewMeat();
+          const newCuttingSlots = [...prev.cuttingBoardSlots];
+          newCuttingSlots[slotIndex] = newMeat.id;
+
+          return {
+            ...prev,
+            meats: [...prev.meats, newMeat],
+            cuttingBoardSlots: newCuttingSlots,
+          };
+        }
+
+        // 기존 고기 이동
+        const newCuttingSlots = [...prev.cuttingBoardSlots];
+        // 기존 위치에서 제거 (도마 내 이동)
+        const oldSlotIndex = newCuttingSlots.findIndex(id => id === meatId);
+        if (oldSlotIndex !== -1) {
+          newCuttingSlots[oldSlotIndex] = null;
+        }
+        newCuttingSlots[slotIndex] = meatId;
+
+        return {
+          ...prev,
+          meats: prev.meats.map((m) =>
+            m.id === meatId ? { ...m, coolingTime: 0, continuousCookingTime: 0 } : m
+          ),
+          cuttingBoardSlots: newCuttingSlots,
+          grillSlots: prev.grillSlots.map((id) => (id === meatId ? null : id)),
+          tempTraySlots: prev.tempTraySlots.map((id) => (id === meatId ? null : id)),
+        };
+      });
     },
-    []
+    [gameState.cuttingBoardSlots, createNewMeat]
   );
 
   // 썰기 화면 열기
   const openCuttingScreen = useCallback(() => {
-    if (gameState.cuttingBoardMeatIds.length === 0) {
-      return;
-    }
     setCurrentScreen("cutting");
-  }, [gameState.cuttingBoardMeatIds]);
+  }, []);
 
   // 썰기 화면 닫기
   const closeCuttingScreen = useCallback(() => {
     setCurrentScreen("main");
   }, []);
 
-  // 고기 썰기
-  const cutMeat = useCallback(() => {
-    const cuttingMeats = gameState.cuttingBoardMeatIds
-      .map(id => gameState.meats.find(m => m.id === id))
-      .filter((m): m is Meat => m !== undefined);
-    if (cuttingMeats.length === 0) {
-      showMessage("썰 고기가 없습니다!", "warning");
-      return;
-    }
+  // 고기 썰기 (상태 업데이트만)
+  const handleCutMeat = useCallback((
+    updatedMeats: Meat[],
+    newHalfMeats: Meat[],
+    newCuttingSlots: (number | null)[],
+    overflowMeatIds: number[]
+  ) => {
+    setGameState((prev) => {
+      const newTempTraySlots = [...prev.tempTraySlots];
+      overflowMeatIds.forEach(meatId => {
+        const emptySlotIndex = newTempTraySlots.findIndex(id => id === null);
+        if (emptySlotIndex !== -1) {
+          newTempTraySlots[emptySlotIndex] = meatId;
+        }
+      });
 
-    // 모든 고기를 자르고 새로운 반쪽 고기들을 생성
-    const newHalfMeats: Meat[] = [];
-    const meatsToRemove: Meat[] = [];
-
-    cuttingMeats.forEach((meat) => {
-      // 기존 상태를 계승하는 2개의 새로운 고기 객체 생성
-      const halfMeat1: Meat = {
-        id: Date.now(),
-        cookingTime: meat.cookingTime,
-        isHalf: true,
-        flipCount: meat.flipCount,
-        sideCookingTime: meat.sideCookingTime,
-        coolingTime: 0, // 썰기 직후엔 아직 식지 않음
-        sideACookingTime: meat.sideACookingTime,
-        sideBCookingTime: meat.sideBCookingTime,
-        sideAState: meat.sideAState,
-        sideBState: meat.sideBState,
-        temperature: meat.temperature, // 기존 온도 상태 유지
-        continuousCookingTime: meat.continuousCookingTime,
-        isDragging: false,
+      return {
+        ...prev,
+        meats: [...updatedMeats, ...newHalfMeats],
+        cuttingBoardSlots: newCuttingSlots,
+        tempTraySlots: newTempTraySlots,
       };
-
-      const halfMeat2: Meat = {
-        id: Date.now() + 1,
-        cookingTime: meat.cookingTime,
-        isHalf: true,
-        flipCount: meat.flipCount,
-        sideCookingTime: meat.sideCookingTime,
-        coolingTime: 0, // 썰기 직후엔 아직 식지 않음
-        sideACookingTime: meat.sideACookingTime,
-        sideBCookingTime: meat.sideBCookingTime,
-        sideAState: meat.sideAState,
-        sideBState: meat.sideBState,
-        temperature: meat.temperature, // 기존 온도 상태 유지
-        continuousCookingTime: meat.continuousCookingTime,
-        isDragging: false,
-      };
-
-      newHalfMeats.push(halfMeat1, halfMeat2);
-      meatsToRemove.push(meat);
     });
+  }, []);
 
-    // 기존 고기들을 제거하고 새로운 반쪽 고기들을 추가
-    // TODO: 잘린 고기를 임시 트레이로 보내는 로직 추가 필요
+  // 플레이팅 (상태 업데이트만)
+  const handlePlateMeat = useCallback((
+    meatIdsToRemove: number[],
+    scoreChange: number,
+    resultMessage: string,
+    messageType: string
+  ) => {
     setGameState((prev) => ({
       ...prev,
-      meats: [
-        ...prev.meats.filter((m) => !meatsToRemove.includes(m)),
-        ...newHalfMeats,
-      ],
-      cuttingBoardMeatIds: [],
-    }));
-  }, [gameState.meats, showMessage]);
-
-  // 플레이팅
-  const plateMeat = useCallback(() => {
-    const cuttingMeats = gameState.cuttingBoardMeatIds
-      .map(id => gameState.meats.find(m => m.id === id))
-      .filter((m): m is Meat => m !== undefined);
-    if (cuttingMeats.length === 0) {
-      showMessage("플레이팅할 고기가 없습니다!", "warning");
-      return;
-    }
-
-    // 점수 계산
-    let scoreForThisOrder = 0;
-    let perfectCount = 0;
-    let message = "";
-
-    // 점수 계산은 나중에 각 면의 상태를 고려해서 구현
-    cuttingMeats.forEach((meat) => {
-      // 임시로 A면 상태만 고려 (추후 양면 모두 고려하도록 수정 예정)
-      const currentState = meat.sideAState || meatStates.RAW;
-      const temperature = meat.temperature || temperatureStates.COLD;
-
-      switch (currentState) {
-        case meatStates.PERFECT:
-          scoreForThisOrder += 20;
-          perfectCount++;
-          break;
-        case meatStates.SEARED:
-          scoreForThisOrder -= 5;
-          message += "덜 익은 고기 -5점\n";
-          break;
-        case meatStates.RAW:
-          scoreForThisOrder -= 20;
-          message += "날 것 고기 -20점\n";
-          break;
-        case meatStates.BURNT:
-          scoreForThisOrder -= 10;
-          message += "탄 고기 -10점\n";
-          break;
-      }
-
-      // 온도에 따른 추가 점수
-      if (temperature === temperatureStates.COLD) {
-        scoreForThisOrder -= 5;
-        message += "식은 고기 -5점\n";
-      }
-    });
-
-    // 주문 확인
-    const requiredPieces = gameState.currentOrder?.pieces || 0;
-    const providedPieces = cuttingMeats.length;
-
-    if (providedPieces < requiredPieces) {
-      message += `고기가 부족합니다! (${providedPieces}/${requiredPieces}장)\n`;
-      scoreForThisOrder -= 10;
-    } else if (providedPieces > requiredPieces) {
-      message += `고기가 너무 많습니다! (${providedPieces}/${requiredPieces}장)\n`;
-      scoreForThisOrder -= 5;
-    }
-
-    // 최종 점수 추가
-    const meatIdsToRemove = cuttingMeats.map(m => m.id);
-    setGameState((prev) => ({
-      ...prev,
-      score: prev.score + scoreForThisOrder,
+      score: prev.score + scoreChange,
       meats: prev.meats.filter((m) => !meatIdsToRemove.includes(m.id)),
-      cuttingBoardMeatIds: [],
+      cuttingBoardSlots: Array(4).fill(null),
     }));
 
-    // 완료 메시지
-    if (perfectCount === requiredPieces && providedPieces === requiredPieces) {
-      showMessage(`완벽한 스테이크! +${scoreForThisOrder}점`, "success");
-    } else if (scoreForThisOrder > 0) {
-      showMessage(
-        `괜찮은 스테이크! +${scoreForThisOrder}점\n${message}`,
-        "warning"
-      );
-    } else {
-      showMessage(
-        `실패한 스테이크! ${scoreForThisOrder}점\n${message}`,
-        "error"
-      );
-    }
-
+    showMessage(resultMessage, messageType);
     closeCuttingScreen();
 
     // 새 주문 생성
     setTimeout(() => {
       generateOrder();
     }, 2000);
-  }, [
-    gameState.meats,
-    gameState.currentOrder,
-    showMessage,
-    closeCuttingScreen,
-    generateOrder,
-  ]);
+  }, [showMessage, closeCuttingScreen, generateOrder]);
 
   // 타이머 클릭 처리
 
@@ -504,7 +415,7 @@ function App() {
                 {/* 도마 */}
                 <CuttingBoard
                   meats={gameState.meats}
-                  cuttingBoardMeatIds={gameState.cuttingBoardMeatIds}
+                  cuttingBoardSlots={gameState.cuttingBoardSlots}
                   onMeatDrop={handleCuttingBoardDrop}
                   onCuttingBoardClick={openCuttingScreen}
                 />
@@ -522,10 +433,12 @@ function App() {
         {currentScreen === "cutting" && (
           <CuttingScreen
             meats={gameState.meats}
-            cuttingBoardMeatIds={gameState.cuttingBoardMeatIds}
+            cuttingBoardSlots={gameState.cuttingBoardSlots}
+            currentOrder={gameState.currentOrder}
+            tempTraySlots={gameState.tempTraySlots}
             onClose={closeCuttingScreen}
-            onCutMeat={cutMeat}
-            onPlateMeat={plateMeat}
+            onCutMeat={handleCutMeat}
+            onPlateMeat={handlePlateMeat}
           />
         )}
 

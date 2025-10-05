@@ -6,7 +6,7 @@ export interface GameState {
   meats: Meat[]
   grillSlots: (number | null)[]  // 불판 슬롯 (9개) - 고기 ID 저장
   tempTraySlots: (number | null)[]  // 임시 트레이 슬롯 (10개) - 고기 ID 저장
-  cuttingBoardMeatIds: number[]  // 도마에 있는 고기 ID들
+  cuttingBoardSlots: (number | null)[]  // 도마 슬롯 (4개) - 고기 ID 저장
   isGameActive: boolean
 }
 

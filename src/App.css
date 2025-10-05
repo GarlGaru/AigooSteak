@@ -24,7 +24,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding-bottom: 10px;
+  padding: 10px;
 }
 
 /* 점수 표시 */
@@ -92,11 +92,6 @@ body {
   box-shadow: inset 0 0 20px rgba(231, 76, 60, 0.5);
 }
 
-.grillSlot:hover {
-  transform: scale(1.05);
-  box-shadow: inset 0 0 30px rgba(231, 76, 60, 0.8);
-}
-
 /* 냉장고 영역 */
 .fridge {
   grid-column: 2;
@@ -112,10 +107,6 @@ body {
   transition: all 0.3s;
   position: relative;
   overflow: hidden;
-}
-
-.fridge:hover {
-  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
 }
 
 .fridge::before {
@@ -192,11 +183,11 @@ body {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: repeat(5, 1fr);
   grid-auto-flow: column;
-  gap: 5px;
+  /* gap: 5px; */
   cursor: pointer;
   position: relative;
   transition: all 0.3s;
-  padding: 5px;
+  /* padding: 5px; */
   overflow-y: auto;
 }
 
@@ -207,22 +198,28 @@ body {
   background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
   border: 2px solid #5d4e37;
   border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  /* gap: 5px; */
+  /* padding: 5px; */
   cursor: pointer;
   transition: all 0.3s;
   position: relative;
+  font-size: xx-large;
 }
 
 .cuttingBoard:hover {
-  transform: translateY(-5px);
+  transform: scale(1.1);
+  z-index: 10;
   box-shadow: 0 10px 20px rgba(0,0,0,0.3);
 }
 
-.cuttingBoard::after {
-  content: '🔪';
-  font-size: 32px;
+
+/* 도마 내 고기 크기 조정 */
+.cuttingBoard .meat {
+  width: 100%;
+  height: 100%;
 }
 
 /* 고기 스프라이트 */
@@ -256,12 +253,6 @@ body {
 
 .meat.flipping {
   transform: rotateY(180deg);
-}
-
-.meat.long-pressing {
-  animation: longPressDelete 1s ease-in-out;
-  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
-  filter: brightness(0.7);
 }
 
 .meat.raw {
@@ -330,12 +321,6 @@ body {
   100% { transform: scale(1.05); }
 }
 
-@keyframes longPressDelete {
-  0% { transform: scale(1); }
-  50% { transform: scale(0.9); }
-  100% { transform: scale(0.8); opacity: 0.5; }
-}
-
 /* 고기 썰기 화면 */
 .cuttingScreen {
   width: 100%;
@@ -343,7 +328,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: start;
   background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
   position: relative;
 }
@@ -359,6 +344,8 @@ body {
   justify-content: center;
   position: relative;
   box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  margin-top: 15px;
+  margin-bottom: 100px;
 }
 
 .cuttingMeat {
@@ -371,10 +358,25 @@ body {
 }
 
 .cuttingMeatDisplay {
-  display: flex;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr;
   gap: 10px;
-  flex-wrap: wrap;
+  padding: 20px;
+}
+
+/* 썰기 화면 내 고기 슬롯 */
+.cuttingMeatDisplay > div {
+  display: flex;
+  align-items: center;
   justify-content: center;
+}
+
+.cuttingMeatDisplay .meat {
+  width: 80%;
+  height: 80%;
 }
 
 .cuttingControls {
@@ -418,11 +420,6 @@ body {
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s;
-}
-
-.trashZone:hover {
-  background: linear-gradient(135deg, #616161, #757575);
-  transform: scale(1.05);
 }
 
 .trashZone span {
