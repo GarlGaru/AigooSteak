@@ -86,6 +86,7 @@ export default function TempTray({
             left: "50%",
             transform: "translate(-50%, -50%)",
             pointerEvents: "none",
+            whiteSpace: "nowrap",
           }}
         >
           임시 트레이
