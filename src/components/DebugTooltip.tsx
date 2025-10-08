@@ -1,31 +1,33 @@
-import { createPortal } from "react-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMeatContext } from "../contexts/MeatContext";
 
 export default function DebugTooltip() {
   const { hoveredMeatId, meats } = useMeatContext();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const handlerRef = useRef<((e: MouseEvent) => void) | null>(null);
 
-  // 전역 마우스 이벤트 리스너
+  // passive 이벤트 리스너 사용
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    handlerRef.current = (e: MouseEvent) => {
       setMousePos({ x: e.clientX, y: e.clientY });
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    const handler = (e: MouseEvent) => handlerRef.current?.(e);
+
+    window.addEventListener("mousemove", handler, { passive: true });
+    return () => window.removeEventListener("mousemove", handler);
   }, []);
 
-  // dev 환경이 아니거나 hover된 고기가 없으면 렌더링하지 않음
-  if (!import.meta.env.DEV || hoveredMeatId === null) return null;
+  // dev 환경이 아니거나 hover된 고기가 없으면 숨김 (display: none)
+  const shouldShow = import.meta.env.DEV && hoveredMeatId !== null;
 
   // ID로 최신 고기 정보 찾기
-  const hoveredMeat = meats.find(m => m.id === hoveredMeatId);
-  if (!hoveredMeat) return null;
+  const hoveredMeat = shouldShow ? meats.find(m => m.id === hoveredMeatId) : null;
 
-  return createPortal(
+  return (
     <div
       style={{
+        display: shouldShow && hoveredMeat ? "block" : "none",
         position: "fixed",
         top: `${mousePos.y + 15}px`,
         left: `${mousePos.x + 15}px`,
@@ -40,13 +42,16 @@ export default function DebugTooltip() {
         fontFamily: "monospace",
       }}
     >
-      <div>ID: {hoveredMeat.id}</div>
-      <div>A면: {hoveredMeat.sideAState || "raw"} ({((hoveredMeat.sideACookingTime || 0) / 10).toFixed(1)}s)</div>
-      <div>B면: {hoveredMeat.sideBState || "raw"} ({((hoveredMeat.sideBCookingTime || 0) / 10).toFixed(1)}s)</div>
-      <div>온도: {hoveredMeat.temperature || "cold"}</div>
-      <div>총 굽기: {((hoveredMeat.cookingTime || 0) / 10).toFixed(1)}s</div>
-      <div>연속 굽기: {((hoveredMeat.continuousCookingTime || 0) / 10).toFixed(1)}s</div>
-    </div>,
-    document.body
+      {hoveredMeat && (
+        <>
+          <div>ID: {hoveredMeat.id}</div>
+          <div>A면: {hoveredMeat.sideAState || "raw"} ({((hoveredMeat.sideACookingTime || 0) / 10).toFixed(1)}s)</div>
+          <div>B면: {hoveredMeat.sideBState || "raw"} ({((hoveredMeat.sideBCookingTime || 0) / 10).toFixed(1)}s)</div>
+          <div>온도: {hoveredMeat.temperature || "cold"}</div>
+          <div>총 굽기: {((hoveredMeat.cookingTime || 0) / 10).toFixed(1)}s</div>
+          <div>연속 굽기: {((hoveredMeat.continuousCookingTime || 0) / 10).toFixed(1)}s</div>
+        </>
+      )}
+    </div>
   );
 }
