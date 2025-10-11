@@ -58,7 +58,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           meats: [...state.meats, { ...newMeat, temperature: temperatureStates.HOT }],
           grillSlots: newGrillSlots,
           tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
-          cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+          cuttingBoardSlots: state.cuttingBoardSlots.map((id) => (meatId !== null && (id === meatId || id === -meatId)) ? null : id),
           platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
         };
       }
@@ -77,7 +77,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ),
         grillSlots: newGrillSlots,
         tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
-        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => (meatId !== null && (id === meatId || id === -meatId)) ? null : id),
         platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
       };
     }
@@ -116,7 +116,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ),
         tempTraySlots: newTraySlots,
         grillSlots: state.grillSlots.map((id) => id === meatId ? null : id),
-        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => (meatId !== null && (id === meatId || id === -meatId)) ? null : id),
         platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
       };
     }
@@ -124,30 +124,63 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'MOVE_TO_CUTTING_BOARD': {
       const { meatId, slotIndex, newMeat } = action.payload;
 
-      if (state.cuttingBoardSlots[slotIndex] !== null) {
-        return state;
+      // 이동하려는 고기 찾기
+      const meat = meatId !== null
+        ? state.meats.find(m => m.id === meatId)
+        : newMeat;
+
+      if (!meat) return state;
+
+      const meatSize = meat.meatSize || 'Whole';
+      const newCuttingSlots = [...state.cuttingBoardSlots];
+
+      // 기존 위치에서 제거 (이동하는 경우)
+      if (meatId !== null) {
+        for (let i = 0; i < newCuttingSlots.length; i++) {
+          if (newCuttingSlots[i] === meatId || newCuttingSlots[i] === -meatId) {
+            newCuttingSlots[i] = null;
+          }
+        }
       }
 
-      const newCuttingSlots = [...state.cuttingBoardSlots];
+      if (meatSize === 'Whole') {
+        // Whole은 0번 또는 2번(짝수 슬롯)에만 배치
+        let targetSlot: number;
+
+        if (slotIndex === 0 || slotIndex === 1) {
+          targetSlot = 0;
+        } else if (slotIndex === 2 || slotIndex === 3) {
+          targetSlot = 2;
+        } else {
+          return state; // 잘못된 위치
+        }
+
+        const nextSlot = targetSlot + 1;
+
+        // 두 슬롯이 모두 비어있어야 함
+        if (newCuttingSlots[targetSlot] !== null || newCuttingSlots[nextSlot] !== null) {
+          return state;
+        }
+
+        newCuttingSlots[targetSlot] = meat.id;      // 실제 고기
+        newCuttingSlots[nextSlot] = -meat.id;       // 보조 슬롯 (음수)
+      } else {
+        // Half는 양수 슬롯에만 배치 가능 (음수 슬롯은 불가)
+        if (newCuttingSlots[slotIndex] !== null) {
+          return state;
+        }
+        newCuttingSlots[slotIndex] = meat.id;
+      }
 
       // 새 고기 생성
       if (meatId === null && newMeat) {
-        newCuttingSlots[slotIndex] = newMeat.id;
-
         return {
           ...state,
           meats: [...state.meats, newMeat],
           cuttingBoardSlots: newCuttingSlots,
         };
       }
-
-      // 기존 고기 이동
-      const oldSlotIndex = newCuttingSlots.findIndex(id => id === meatId);
-      if (oldSlotIndex !== -1) {
-        newCuttingSlots[oldSlotIndex] = null;
-      }
-      newCuttingSlots[slotIndex] = meatId;
-
+      
       return {
         ...state,
         meats: state.meats.map((m) =>
@@ -179,7 +212,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         platingSlots: newPlatingSlots,
-        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => (meatId !== null && (id === meatId || id === -meatId)) ? null : id),
         tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
       };
     }

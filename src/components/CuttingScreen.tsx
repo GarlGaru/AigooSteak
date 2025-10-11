@@ -93,19 +93,28 @@ export default function CuttingScreen({
 
     newHalfMeats.push(halfMeat);
 
-    // 현재 도마 슬롯 유지하고, HalfB를 빈 슬롯에 배치
     const newCuttingSlots = [...cuttingBoardSlots];
     const overflowMeatIds: number[] = [];
 
-    // 빈 슬롯 찾기
-    const emptySlotIndex = newCuttingSlots.findIndex((id) => id === null);
+    // 고기가 도마의 어느 슬롯에 있는지 찾기
+    const meatSlotIndex = newCuttingSlots.findIndex((id) => id === meat.id);
 
-    if (emptySlotIndex !== -1) {
-      // 빈 슬롯에 HalfB 배치
-      newCuttingSlots[emptySlotIndex] = halfMeat.id;
+    if (meat.meatSize === "Whole" && meatSlotIndex !== -1) {
+      // Whole을 자르면: 현재 슬롯 + 다음 슬롯 (보조 슬롯)
+      // 현재 슬롯: HalfA (기존 고기 ID 유지)
+      // 다음 슬롯: HalfB (복제본)
+      newCuttingSlots[meatSlotIndex] = meat.id; // HalfA
+      newCuttingSlots[meatSlotIndex + 1] = halfMeat.id; // HalfB (보조 슬롯이었던 자리)
     } else {
-      // 빈 슬롯이 없으면 임시 트레이로
-      overflowMeatIds.push(halfMeat.id);
+      // Half를 자르는 경우 (현재는 불가능하지만 안전장치)
+      // 빈 슬롯 찾기
+      const emptySlotIndex = newCuttingSlots.findIndex((id) => id === null);
+
+      if (emptySlotIndex !== -1) {
+        newCuttingSlots[emptySlotIndex] = halfMeat.id;
+      } else {
+        overflowMeatIds.push(halfMeat.id);
+      }
     }
 
     updateCuttingState(
@@ -216,9 +225,17 @@ export default function CuttingScreen({
           <div className="cuttingBoardLarge">
             <div className="cuttingMeatDisplay">
               {Array.from({ length: 4 }).map((_, slotIndex) => {
-                const meatId = cuttingBoardSlots[slotIndex];
+                const slotValue = cuttingBoardSlots[slotIndex];
+
+                // 음수면 보조 슬롯 (Whole 고기가 차지, 표시하지 않음)
+                if (slotValue !== null && slotValue < 0) {
+                  return null; // 렌더링 안함 (grid에서 자동으로 스킵)
+                }
+
+                const meatId = slotValue;
                 const meat =
                   meatId !== null ? meats.find((m) => m.id === meatId) : null;
+                const isWhole = meat?.meatSize === "Whole";
 
                 return (
                   <div
@@ -229,6 +246,7 @@ export default function CuttingScreen({
                       position: "relative",
                       width: "100%",
                       height: "100%",
+                      gridColumn: isWhole ? "span 2" : undefined, // Whole은 2칸 차지
                     }}
                   >
                     {meat && <MeatComponent key={meat.id} meat={meat} />}
