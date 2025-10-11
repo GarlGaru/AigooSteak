@@ -245,6 +245,12 @@ body {
   height: 100%;
 }
 
+/* 플레이팅 영역 내 고기 크기 조정 */
+.platingArea .meat {
+  width: 100%;
+  height: 100%;
+}
+
 .meat.dragging {
   opacity: 0.5;
   transform: scale(0.9);
@@ -333,6 +339,71 @@ body {
   position: relative;
 }
 
+/* 썰기 화면 2행 3열 그리드 레이아웃 */
+.cuttingScreenLayout {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: auto 100px;
+  gap: 20px;
+  padding: 20px;
+}
+
+.cuttingLeftPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cuttingLeftPanel .tempTray {
+  width: 100%;
+  height: 300px;
+}
+
+.cuttingCenterPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cuttingRightPanel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.platingArea {
+  width: 100%;
+  height: 300px;
+  background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+  border: 3px solid #7f8c8d;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  position: relative;
+}
+
+.cuttingBottomLeft,
+.cuttingBottomCenter,
+.cuttingBottomRight {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cutArea {
+  background: linear-gradient(135deg, #8b6f47 0%, #6d5637 100%);
+  border: 3px dashed #a0845c;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
 .cuttingBoardLarge {
   width: 400px;
   height: 300px;
@@ -344,8 +415,6 @@ body {
   justify-content: center;
   position: relative;
   box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-  margin-top: 15px;
-  margin-bottom: 100px;
 }
 
 .cuttingMeat {
@@ -363,7 +432,6 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: 1fr;
-  gap: 10px;
   padding: 20px;
 }
 

@@ -9,6 +9,7 @@ export interface GameStateContextType {
   moveToGrill: (meatId: number | null, slotIndex: number) => void;
   moveToTray: (meatId: number | null, slotIndex: number) => void;
   moveToCuttingBoard: (meatId: number | null, slotIndex: number) => void;
+  moveToPlating: (meatId: number | null, slotIndex: number) => void;
   moveToFridge: (meatId: number) => void;
 
   // 고기 관리

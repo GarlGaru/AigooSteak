@@ -48,8 +48,16 @@ export default function MeatComponent({
 
   // 고기 상태에 따른 이미지 경로 결정 (현재 위쪽 면의 상태를 기준으로)
   const getMeatImage = () => {
-    const isHalf = meat.isHalf || false;
-    const halfSuffix = isHalf ? "-half" : "";
+    // meatSize에 따라 suffix 결정
+    const meatSize = meat.meatSize || 'Whole';
+    let sizeSuffix = "";
+
+    if (meatSize === 'HalfA') {
+      sizeSuffix = "-half-A";
+    } else if (meatSize === 'HalfB') {
+      sizeSuffix = "-half-B";
+    }
+    // Whole이면 suffix 없음
 
     // 애니메이션 중에는 현재 flipCount를 그대로 사용 (아직 업데이트되지 않음)
     const effectiveFlipCount = meat.flipCount;
@@ -63,14 +71,14 @@ export default function MeatComponent({
 
     switch (topSideState) {
       case meatStates.RAW:
-        return `/raw${halfSuffix}.png`;
+        return `/raw${sizeSuffix}.png`;
       case meatStates.SEARED: // 초벌
       case meatStates.PERFECT: // 익음
-        return `/well${halfSuffix}.png`;
+        return `/well${sizeSuffix}.png`;
       case meatStates.BURNT:
-        return `/burnt${halfSuffix}.png`;
+        return `/burnt${sizeSuffix}.png`;
       default:
-        return `/raw${halfSuffix}.png`;
+        return `/raw${sizeSuffix}.png`;
     }
   };
 

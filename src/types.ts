@@ -7,6 +7,7 @@ export interface GameState {
   grillSlots: (number | null)[]  // 불판 슬롯 (9개) - 고기 ID 저장
   tempTraySlots: (number | null)[]  // 임시 트레이 슬롯 (10개) - 고기 ID 저장
   cuttingBoardSlots: (number | null)[]  // 도마 슬롯 (4개) - 고기 ID 저장
+  platingSlots: (number | null)[]  // 플레이팅 슬롯 (4개) - 고기 ID 저장
   isGameActive: boolean
 }
 
@@ -29,6 +30,7 @@ export interface Meat {
   temperature?: string // 온도 상태 (cold/hot)
   continuousCookingTime?: number // 연속 조리 시간 (한번에 조리되는 시간)
   isDragging?: boolean
+  meatSize?: 'Whole' | 'HalfA' | 'HalfB' // 고기 크기 (기본값 'Whole')
 }
 
 // 주문 타입
@@ -67,4 +69,5 @@ export const createMeat = (): Meat => ({
   temperature: temperatureStates.COLD,
   continuousCookingTime: 0,
   isDragging: false,
+  meatSize: 'Whole',
 })

@@ -8,6 +8,7 @@ type GameAction =
   | { type: 'MOVE_TO_GRILL'; payload: { meatId: number | null; slotIndex: number; newMeat?: Meat } }
   | { type: 'MOVE_TO_TRAY'; payload: { meatId: number | null; slotIndex: number; newMeat?: Meat } }
   | { type: 'MOVE_TO_CUTTING_BOARD'; payload: { meatId: number | null; slotIndex: number; newMeat?: Meat } }
+  | { type: 'MOVE_TO_PLATING'; payload: { meatId: number | null; slotIndex: number } }
   | { type: 'MOVE_TO_FRIDGE'; payload: { meatId: number } }
   | { type: 'UPDATE_MEAT'; payload: { meat: Meat } }
   | { type: 'DELETE_MEAT'; payload: { meatId: number } }
@@ -22,6 +23,7 @@ const initialState: GameState = {
   grillSlots: Array(9).fill(null),
   tempTraySlots: Array(10).fill(null),
   cuttingBoardSlots: Array(4).fill(null),
+  platingSlots: Array(4).fill(null),
   isGameActive: false,
 };
 
@@ -57,6 +59,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           grillSlots: newGrillSlots,
           tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
           cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+          platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
         };
       }
 
@@ -75,6 +78,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         grillSlots: newGrillSlots,
         tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
         cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+        platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
       };
     }
 
@@ -113,6 +117,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         tempTraySlots: newTraySlots,
         grillSlots: state.grillSlots.map((id) => id === meatId ? null : id),
         cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
+        platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
       };
     }
 
@@ -150,6 +155,31 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ),
         cuttingBoardSlots: newCuttingSlots,
         grillSlots: state.grillSlots.map((id) => id === meatId ? null : id),
+        tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
+        platingSlots: state.platingSlots.map((id) => id === meatId ? null : id),
+      };
+    }
+
+    case 'MOVE_TO_PLATING': {
+      const { meatId, slotIndex } = action.payload;
+
+      if (state.platingSlots[slotIndex] !== null) {
+        return state;
+      }
+
+      const newPlatingSlots = [...state.platingSlots];
+
+      // 기존 고기 이동
+      const oldSlotIndex = newPlatingSlots.findIndex(id => id === meatId);
+      if (oldSlotIndex !== -1) {
+        newPlatingSlots[oldSlotIndex] = null;
+      }
+      newPlatingSlots[slotIndex] = meatId;
+
+      return {
+        ...state,
+        platingSlots: newPlatingSlots,
+        cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === meatId ? null : id),
         tempTraySlots: state.tempTraySlots.map((id) => id === meatId ? null : id),
       };
     }
@@ -193,6 +223,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         grillSlots: state.grillSlots.map((id) => id === action.payload.meatId ? null : id),
         tempTraySlots: state.tempTraySlots.map((id) => id === action.payload.meatId ? null : id),
         cuttingBoardSlots: state.cuttingBoardSlots.map((id) => id === action.payload.meatId ? null : id),
+        platingSlots: state.platingSlots.map((id) => id === action.payload.meatId ? null : id),
       };
 
     case 'UPDATE_CUTTING_STATE': {
@@ -219,7 +250,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         score: state.score + action.payload.scoreChange,
         meats: state.meats.filter((m) => !action.payload.meatIdsToRemove.includes(m.id)),
-        cuttingBoardSlots: Array(4).fill(null),
+        platingSlots: Array(4).fill(null),
       };
 
     default:
@@ -243,6 +274,10 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
   const moveToCuttingBoard = useCallback((meatId: number | null, slotIndex: number) => {
     const newMeat = meatId === null ? createMeat() : undefined;
     dispatch({ type: 'MOVE_TO_CUTTING_BOARD', payload: { meatId, slotIndex, newMeat } });
+  }, []);
+
+  const moveToPlating = useCallback((meatId: number | null, slotIndex: number) => {
+    dispatch({ type: 'MOVE_TO_PLATING', payload: { meatId, slotIndex } });
   }, []);
 
   const moveToFridge = useCallback((meatId: number) => {
@@ -291,6 +326,7 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
     moveToGrill,
     moveToTray,
     moveToCuttingBoard,
+    moveToPlating,
     moveToFridge,
     updateMeat,
     deleteMeat,
