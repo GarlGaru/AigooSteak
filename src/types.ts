@@ -51,3 +51,20 @@ export const temperatureStates = {
   COLD: 'cold', // 차가움 (기본값)
   HOT: 'hot'    // 뜨거움
 }
+
+// 고기 생성 팩토리 함수
+export const createMeat = (): Meat => ({
+  id: Date.now(),
+  cookingTime: 0,
+  isHalf: false,
+  flipCount: 0,
+  sideCookingTime: 0,
+  coolingTime: 0,
+  sideACookingTime: 0,
+  sideBCookingTime: 0,
+  sideAState: meatStates.RAW,
+  sideBState: meatStates.RAW,
+  temperature: temperatureStates.COLD,
+  continuousCookingTime: 0,
+  isDragging: false,
+})

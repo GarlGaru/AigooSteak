@@ -1,5 +1,5 @@
 import { useReducer, useCallback, type ReactNode } from 'react';
-import { type GameState, type Meat, meatStates, temperatureStates, orderTypes } from '../types';
+import { type GameState, type Meat, meatStates, temperatureStates, orderTypes, createMeat } from '../types';
 import { GameStateContext } from './GameStateContextDefinition';
 
 type GameAction =
@@ -230,38 +230,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 export function GameStateProvider({ children }: { children: ReactNode }) {
   const [gameState, dispatch] = useReducer(gameReducer, initialState);
 
-  const createMeat = useCallback((): Meat => {
-    return {
-      id: Date.now(),
-      cookingTime: 0,
-      isHalf: false,
-      flipCount: 0,
-      sideCookingTime: 0,
-      coolingTime: 0,
-      sideACookingTime: 0,
-      sideBCookingTime: 0,
-      sideAState: meatStates.RAW,
-      sideBState: meatStates.RAW,
-      temperature: temperatureStates.COLD,
-      continuousCookingTime: 0,
-      isDragging: false,
-    };
-  }, []);
-
   const moveToGrill = useCallback((meatId: number | null, slotIndex: number) => {
     const newMeat = meatId === null ? createMeat() : undefined;
     dispatch({ type: 'MOVE_TO_GRILL', payload: { meatId, slotIndex, newMeat } });
-  }, [createMeat]);
+  }, []);
 
   const moveToTray = useCallback((meatId: number | null, slotIndex: number) => {
     const newMeat = meatId === null ? createMeat() : undefined;
     dispatch({ type: 'MOVE_TO_TRAY', payload: { meatId, slotIndex, newMeat } });
-  }, [createMeat]);
+  }, []);
 
   const moveToCuttingBoard = useCallback((meatId: number | null, slotIndex: number) => {
     const newMeat = meatId === null ? createMeat() : undefined;
     dispatch({ type: 'MOVE_TO_CUTTING_BOARD', payload: { meatId, slotIndex, newMeat } });
-  }, [createMeat]);
+  }, []);
 
   const moveToFridge = useCallback((meatId: number) => {
     dispatch({ type: 'MOVE_TO_FRIDGE', payload: { meatId } });
@@ -312,7 +294,6 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
     moveToFridge,
     updateMeat,
     deleteMeat,
-    createMeat,
     startGame,
     generateOrder,
     updateCuttingState,

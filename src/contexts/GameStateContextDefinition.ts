@@ -14,7 +14,6 @@ export interface GameStateContextType {
   // 고기 관리
   updateMeat: (meat: Meat) => void;
   deleteMeat: (meatId: number) => void;
-  createMeat: () => Meat;
 
   // 게임 관리
   startGame: () => void;
