@@ -1,8 +1,7 @@
-interface FridgeProps {
-  onMeatDrop: (meatId: number) => void;
-}
+import { useGameState } from '../hooks/useGameState';
 
-export default function Fridge({ onMeatDrop }: FridgeProps) {
+export default function Fridge() {
+  const { moveToFridge } = useGameState();
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
@@ -14,7 +13,7 @@ export default function Fridge({ onMeatDrop }: FridgeProps) {
     const meatId = meatIdStr ? parseInt(meatIdStr) : null;
 
     if (meatId !== null) {
-      onMeatDrop(meatId);
+      moveToFridge(meatId);
     }
   };
 

@@ -1,19 +1,15 @@
-import { type Meat } from '../types'
 import MeatComponent from './Meat'
+import { useGameState } from '../hooks/useGameState'
 
 interface CuttingBoardProps {
-  meats: Meat[]
-  cuttingBoardSlots: (number | null)[]
-  onMeatDrop: (meatId: number | null, slotIndex: number) => void
   onCuttingBoardClick: () => void
 }
 
 export default function CuttingBoard({
-  meats,
-  cuttingBoardSlots,
-  onMeatDrop,
   onCuttingBoardClick
 }: CuttingBoardProps) {
+  const { meats, gameState, moveToCuttingBoard } = useGameState()
+  const cuttingBoardSlots = gameState.cuttingBoardSlots
   const handleSlotDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
@@ -24,7 +20,7 @@ export default function CuttingBoard({
     const meatIdStr = e.dataTransfer.getData('text/plain')
     const meatId = meatIdStr ? parseInt(meatIdStr) : null
 
-    onMeatDrop(meatId, slotIndex)
+    moveToCuttingBoard(meatId, slotIndex)
   }
 
   const meatCount = cuttingBoardSlots.filter(id => id !== null).length

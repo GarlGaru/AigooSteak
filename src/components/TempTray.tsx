@@ -1,19 +1,10 @@
 import { type Meat, temperatureStates } from "../types";
 import MeatComponent from "./Meat";
+import { useGameState } from "../hooks/useGameState";
 
-interface TempTrayProps {
-  meats: Meat[];
-  tempTraySlots: (number | null)[];
-  onMeatDrop: (meatId: number | null, slotIndex: number) => void;
-  onMeatUpdate: (meat: Meat) => void;
-}
-
-export default function TempTray({
-  meats,
-  tempTraySlots,
-  onMeatDrop,
-  onMeatUpdate,
-}: TempTrayProps) {
+export default function TempTray() {
+  const { meats, gameState, moveToTray, updateMeat } = useGameState();
+  const tempTraySlots = gameState.tempTraySlots;
   // 트레이에서 고기 냉각 로직
   const handleCool = (meat: Meat) => {
     const coolingTime = (meat.coolingTime || 0) + 1;
@@ -30,7 +21,7 @@ export default function TempTray({
             coolingTime: coolingTime,
           };
 
-    onMeatUpdate(updatedMeat);
+    updateMeat(updatedMeat);
   };
 
   const handleSlotDragOver = (e: React.DragEvent) => {
@@ -43,7 +34,7 @@ export default function TempTray({
     const meatIdStr = e.dataTransfer.getData("text/plain");
     const meatId = meatIdStr ? parseInt(meatIdStr) : null;
 
-    onMeatDrop(meatId, slotIndex);
+    moveToTray(meatId, slotIndex);
   };
 
   const meatCount = tempTraySlots.filter((id) => id !== null).length;

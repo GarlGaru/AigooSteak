@@ -1,10 +1,8 @@
 import { useState } from "react";
+import { useGameState } from '../hooks/useGameState';
 
-interface TrashZoneProps {
-  onMeatDelete: (meatId: number) => void;
-}
-
-export default function TrashZone({ onMeatDelete }: TrashZoneProps) {
+export default function TrashZone() {
+  const { deleteMeat } = useGameState();
   const [isDragOver, setIsDragOver] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -26,7 +24,7 @@ export default function TrashZone({ onMeatDelete }: TrashZoneProps) {
 
     if (meatId !== null) {
       console.log(`폐기 인식: ID=${meatId}`);
-      onMeatDelete(meatId);
+      deleteMeat(meatId);
     }
   };
 

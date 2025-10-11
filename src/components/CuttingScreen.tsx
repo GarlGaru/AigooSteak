@@ -1,18 +1,9 @@
-import { type Meat, type Order, meatStates, temperatureStates } from "../types";
+import { type Meat, meatStates, temperatureStates } from "../types";
 import MeatComponent from "./Meat";
+import { useGameState } from "../hooks/useGameState";
 
 interface CuttingScreenProps {
-  meats: Meat[];
-  cuttingBoardSlots: (number | null)[];
-  currentOrder: Order | null;
-  tempTraySlots: (number | null)[];
   onClose: () => void;
-  onCutMeat: (
-    updatedMeats: Meat[],
-    newHalfMeats: Meat[],
-    newCuttingSlots: (number | null)[],
-    overflowMeatIds: number[]
-  ) => void;
   onPlateMeat: (
     meatIdsToRemove: number[],
     scoreChange: number,
@@ -22,14 +13,12 @@ interface CuttingScreenProps {
 }
 
 export default function CuttingScreen({
-  meats,
-  cuttingBoardSlots,
-  currentOrder,
-  tempTraySlots,
   onClose,
-  onCutMeat,
   onPlateMeat,
 }: CuttingScreenProps) {
+  const { meats, gameState, updateCuttingState } = useGameState();
+  const cuttingBoardSlots = gameState.cuttingBoardSlots;
+  const currentOrder = gameState.currentOrder;
   const handleCutMeat = () => {
     const cuttingMeats = cuttingBoardSlots
       .map((id) => (id !== null ? meats.find((m) => m.id === id) : null))
@@ -79,7 +68,7 @@ export default function CuttingScreen({
       }
     });
 
-    onCutMeat(updatedMeats, newHalfMeats, newCuttingSlots, overflowMeatIds);
+    updateCuttingState(updatedMeats, newHalfMeats, newCuttingSlots, overflowMeatIds);
   };
 
   const handlePlateMeat = () => {

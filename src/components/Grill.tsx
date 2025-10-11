@@ -1,19 +1,10 @@
 import { type Meat, meatStates } from '../types'
 import MeatComponent from './Meat'
+import { useGameState } from '../hooks/useGameState'
 
-interface GrillProps {
-  meats: Meat[]
-  grillSlots: (number | null)[]
-  onMeatDrop: (meatId: number | null, slotIndex: number) => void
-  onMeatUpdate: (meat: Meat) => void
-}
-
-export default function Grill({
-  meats,
-  grillSlots,
-  onMeatDrop,
-  onMeatUpdate
-}: GrillProps) {
+export default function Grill() {
+  const { meats, gameState, moveToGrill, updateMeat } = useGameState()
+  const grillSlots = gameState.grillSlots
 
   // 불판에서 고기 조리 로직
   const handleCook = (meat: Meat) => {
@@ -74,7 +65,7 @@ export default function Grill({
       continuousCookingTime: newContinuousCookingTime,
     };
 
-    onMeatUpdate(updatedMeat);
+    updateMeat(updatedMeat);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -87,7 +78,7 @@ export default function Grill({
     const meatIdStr = e.dataTransfer.getData('text/plain')
     const meatId = meatIdStr ? parseInt(meatIdStr) : null
 
-    onMeatDrop(meatId, slotIndex)
+    moveToGrill(meatId, slotIndex)
   }
 
   return (
