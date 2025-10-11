@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { type Meat as MeatType, meatStates } from "../types";
 import { useMeatContext } from "../contexts/MeatContext";
+import { useGameState } from "../hooks/useGameState";
 
 interface MeatProps {
   meat: MeatType;
@@ -17,7 +18,8 @@ export default function MeatComponent({
   onDragStart,
   onDragEnd,
 }: MeatProps) {
-  const { onMeatFlip, setHoveredMeatId } = useMeatContext();
+  const { setHoveredMeatId } = useMeatContext();
+  const { updateMeat } = useGameState();
   const [isFlipping, setIsFlipping] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const meatRef = useRef<HTMLDivElement>(null);
@@ -72,17 +74,6 @@ export default function MeatComponent({
     }
   };
 
-  // 고기 뒤집기 애니메이션
-  const handleFlip = () => {
-    setIsFlipping(true);
-
-    // 애니메이션 중간에 flipCount 업데이트 및 이미지 변경
-    setTimeout(() => {
-      onMeatFlip(meat.id);
-      setIsFlipping(false);
-    }, 250);
-  };
-
   // 드래그 시작
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.effectAllowed = "move";
@@ -106,7 +97,17 @@ export default function MeatComponent({
 
   // 클릭 시 뒤집기
   const handleClick = () => {
-    handleFlip();
+    setIsFlipping(true);
+
+    // 애니메이션 중간에 flipCount 업데이트 및 이미지 변경
+    setTimeout(() => {
+      updateMeat({
+        ...meat,
+        flipCount: meat.flipCount + 1,
+        continuousCookingTime: 0,
+      });
+      setIsFlipping(false);
+    }, 250);
   };
 
   return (

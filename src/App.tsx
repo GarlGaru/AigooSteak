@@ -20,7 +20,6 @@ function GameContent() {
     meats,
     startGame,
     generateOrder,
-    updateMeat,
     plateMeat,
   } = useGameState();
 
@@ -34,19 +33,6 @@ function GameContent() {
     setTimeout(() => {
       setMessage(null);
     }, 2000);
-  };
-
-  // 고기 뒤집기
-  const handleMeatFlip = (meatId: number) => {
-    const meat = meats.find((m) => m.id === meatId);
-    if (!meat) return;
-
-    const newFlipCount = meat.flipCount + 1;
-    updateMeat({
-      ...meat,
-      flipCount: newFlipCount,
-      continuousCookingTime: 0,
-    });
   };
 
   // 플레이팅 처리
@@ -78,7 +64,7 @@ function GameContent() {
 
   return (
     <MeatContext.Provider
-      value={{ onMeatFlip: handleMeatFlip, hoveredMeatId, setHoveredMeatId, meats }}
+      value={{ hoveredMeatId, setHoveredMeatId, meats }}
     >
       <div className="gameContainer">
         {/* 점수 표시 */}
